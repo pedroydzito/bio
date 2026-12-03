@@ -110,11 +110,44 @@
     }
   }
 
+
+  /* ---------- perguntas que usam as respostas anteriores ---------- */
+  function firstName() { return (val("nome").split(/\s+/)[0] || "").slice(0, 30); }
+  function negName() { var v = val("negocio"); return v.length > 40 ? "" : v; }
+  var ART = { "identidade visual": ["na", "da"], "site": ["no", "do"], "apresentação comercial": ["na", "da"] };
+  function needsList(prep) {
+    var items = checkedAll("necessidades").filter(function (x) { return ART[x]; }).map(function (x) {
+      return (prep ? ART[x][1] : ART[x][0]) + " " + x;
+    });
+    if (!items.length) return "";
+    return items.length === 1 ? items[0] : items.slice(0, -1).join(", ") + " e " + items[items.length - 1];
+  }
+  var TITLES = {
+    whatsapp: function (n) { return (n ? "Prazer, " + n + ". " : "") + "Qual teu WhatsApp?"; },
+    instagram: function (n) { return n ? "Tem Instagram, " + n + "?" : "Tem Instagram?"; },
+    negocio: function (n) { return n ? "Agora me fala do teu negócio, " + n + "." : "Agora me fala do negócio."; },
+    cidade: function (n, g) { return g ? "Em que cidade fica " + g + "?" : "De onde tu é?"; },
+    momento: function (n, g) { return g ? "Em que momento " + g + " está hoje?" : "Em que momento a marca está?"; },
+    necessidades: function (n, g) { return g ? "Do que " + g + " precisa agora?" : "Do que tu precisa agora?"; },
+    faturamento: function (n, g) { return g ? "Quanto " + g + " fatura por mês, mais ou menos?" : "Quanto o negócio fatura por mês, mais ou menos?"; },
+    investimento: function () { var l = needsList(false); return l ? "Quanto tu pretende investir " + l + "?" : "Quanto tu pretende investir nesse projeto?"; },
+    prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; },
+    chegou: function (n) { return wantsIdentidade() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
+    pacotes: function (n, g) { return g ? "Os pacotes de identidade pra " + g : "Os pacotes de identidade"; }
+  };
+  function personalize(s) {
+    var f = TITLES[s.getAttribute("data-step")];
+    if (!f) return;
+    var qt = s.querySelector(".qt");
+    var target = qt.querySelector("label") || qt;
+    target.textContent = f(firstName(), negName());
+  }
+
   /* ---------- navegação ---------- */
   function setProgress(i) {
     var total = wantsIdentidade() ? questions.length : questions.length - 1;
     var q = questions.indexOf(i);
-    var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round((q / total) * 100);
+    var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round(((q + 1) / (total + 1)) * 100);
     fill.style.transform = "scaleX(" + p / 100 + ")";
     track.setAttribute("aria-valuenow", p);
     if (p !== lastPct) {
@@ -148,15 +181,18 @@
     clearTimeout(autoTimer);
     form.classList.toggle("voltar", i < cur);
     if (cur >= 0) steps[cur].hidden = true;
+    personalize(steps[i]);
     steps[i].hidden = false;
     cur = i;
     aviso.hidden = true;
     setProgress(i);
     syncNextLabel();
     back.disabled = i === 0 || done;
+    $("bar").classList.toggle("off", i === 0);
     window.scrollTo(0, 0);
     if (!quiet) focusStep(steps[i]);
     save();
+    if (!done && typeof savePartial === "function") savePartial(false);
   }
 
   function go(i, replace, quiet) {
@@ -592,8 +628,10 @@
         }
       } catch (err) {}
     }
+    savePartial(true);
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
+    try { sessionStorage.removeItem("aplicacao-sessao"); } catch (e) {}
     go(r === "identidade" ? index["fim-identidade"] : index["fim-contato"], true);
     back.disabled = true;
     status.textContent = "Aplicação recebida.";
@@ -617,6 +655,60 @@
     d.body.appendChild(box);
     setTimeout(function () { box.remove(); }, 1800);
   }
+
+
+  /* ---------- respostas parciais (análise de abandono) ---------- */
+  var RPC = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/rpc/salvar_aplicacao_parcial";
+  var sessao = (function () {
+    var id = "";
+    try { id = sessionStorage.getItem("aplicacao-sessao") || ""; } catch (e) {}
+    if (!/^[0-9a-f-]{36}$/.test(id)) {
+      id = window.crypto && crypto.randomUUID ? crypto.randomUUID() :
+        "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) {
+          return (c ^ (Math.random() * 16) >> (c / 4)).toString(16);
+        });
+      try { sessionStorage.setItem("aplicacao-sessao", id); } catch (e) {}
+    }
+    return id;
+  })();
+  function respostas() {
+    return {
+      nome: val("nome"), whatsapp: val("whatsapp"), instagram: val("instagram"),
+      negocio: val("negocio"), vende: val("vende"), cidade: val("cidade"),
+      momento: checked("momento"), necessidades: checkedAll("necessidades").join(", "),
+      necessidade_outro: val("necessidade_outro"), faturamento: checked("faturamento_faixa"),
+      investimento: checked("investimento_faixa"), prazo: checked("prazo"),
+      chegou: checked("chegou"), chegou_outro: val("chegou_outro"), ciente: $("ciente").checked
+    };
+  }
+  var lastSent = "";
+  function savePartial(finalizou) {
+    if (cur < 1 && !finalizou) return;
+    var q = questions.indexOf(cur);
+    var body = JSON.stringify({
+      p_sessao: sessao,
+      p_etapa: steps[cur].getAttribute("data-step"),
+      p_etapa_num: q < 0 ? null : q + 1,
+      p_progresso: lastPct < 0 ? 0 : lastPct,
+      p_finalizou: !!finalizou,
+      p_respostas: respostas(),
+      p_utm: tracking(),
+      p_user_agent: (navigator.userAgent || "").slice(0, 500)
+    });
+    if (body === lastSent) return;
+    lastSent = body;
+    try {
+      fetch(RPC, {
+        method: "POST",
+        keepalive: true,
+        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: body
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  d.addEventListener("visibilitychange", function () {
+    if (d.visibilityState === "hidden" && !done) savePartial(false);
+  });
 
   /* ---------- início ---------- */
   var startAt = restore();

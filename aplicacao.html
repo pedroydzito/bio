@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://bio.1pedrolima.com/assets/og.png">
 <meta property="og:locale" content="pt_BR">
 <style>
-:root{--ink:#060312;--white:#fff;--soft:#f5f5f7;--line:#e3e2e8;--muted:#55535f;--lima:#a3e10a;--lima-soft:#e6f7b8;--p-laranja:#ffcfa1;--p-limao:#a6e09b;--p-lima:#dcf4a8;--err:#c4320a;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
+:root{--ink:#060312;--white:#fff;--soft:#f5f5f7;--line:#e3e2e8;--muted:#55535f;--lima:#a3e10a;--lima-soft:#efeef2;--p-laranja:#ffcfa1;--p-limao:#a6e09b;--p-lima:#dcf4a8;--err:#c4320a;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
 @font-face{font-family:"PJS";src:url(/fonts/pjs-Medium.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"PJS";src:url(/fonts/pjs-Bold.woff2) format("woff2");font-weight:600 700;font-display:swap}
 @font-face{font-family:"PJS";src:url(/fonts/pjs-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -37,6 +37,8 @@ button{font-family:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* barra de progresso */
+.bar{transition:opacity .3s var(--ease),transform .4s var(--spring)}
+.bar.off{opacity:0;transform:translateY(-100%);pointer-events:none}
 .bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:linear-gradient(#fff 62%,rgba(255,255,255,0))}
 .back{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;padding:0;transition:transform .25s var(--spring),box-shadow .25s var(--ease),opacity .2s;position:relative;overflow:hidden}
 .back:disabled{opacity:0;pointer-events:none;transform:scale(.6)}
@@ -68,7 +70,7 @@ button{font-family:inherit;color:inherit}
 .small{font-size:14px;color:var(--muted);margin-top:10px;max-width:38rem}
 
 /* perguntas */
-.qn{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;letter-spacing:.01em;background:var(--lima);border:1.5px solid var(--ink);border-radius:99px;padding:3px 10px 3px 11px;margin-bottom:14px;align-self:flex-start}
+.qn{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--ink);background:#efeef2;border:2px solid var(--ink);border-radius:99px;padding:7px 12px 7px 13px;margin-bottom:14px;align-self:flex-start}
 .qn svg{width:12px;height:12px}
 .qt{font-size:clamp(25px,5.6vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.14}
 .qt label{cursor:text}
@@ -88,11 +90,11 @@ textarea.in{min-height:118px;resize:vertical}
 
 /* opções */
 .choices{display:grid;gap:10px;margin:22px 0 0;padding:0;border:0;min-width:0}
-.choice{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;cursor:pointer;font-weight:600;font-size:16px;line-height:1.35;user-select:none;overflow:hidden;--rip:rgba(163,225,10,.5);transition:transform .25s var(--spring),box-shadow .25s var(--ease),background-color .18s}
+.choice{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;cursor:pointer;font-weight:600;font-size:16px;line-height:1.35;user-select:none;overflow:hidden;--rip:rgba(6,3,18,.1);transition:transform .25s var(--spring),box-shadow .25s var(--ease),background-color .18s}
 .choice input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .key{flex:0 0 auto;position:relative;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#fff;transition:background-color .2s,transform .35s var(--spring)}
 .key svg{position:absolute;width:15px;height:15px;opacity:0;transform:scale(.3) rotate(-20deg);transition:opacity .15s,transform .35s var(--spring)}
-.key svg path{stroke:var(--lima)}
+.key svg path{stroke:#fff}
 .choice.sel{background:var(--lima-soft);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
 .choice.sel .key{background:var(--ink);color:transparent;transform:rotate(-6deg)}
 .choice.sel .key svg{opacity:1;transform:none}
@@ -164,7 +166,7 @@ textarea.in{min-height:118px;resize:vertical}
 .pay{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-weight:700;font-size:15px}
 .pay::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lima);border:1.5px solid var(--ink)}
 
-.folio{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-weight:700;font-size:15px;text-decoration:none;border-bottom:2px solid var(--lima);align-self:flex-start;transition:border-color .2s,transform .25s var(--spring)}
+.folio{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-weight:700;font-size:15px;text-decoration:none;border-bottom:2px solid var(--ink);align-self:flex-start;transition:border-color .2s,transform .25s var(--spring)}
 .folio svg{width:16px;height:16px;transition:transform .3s var(--spring)}
 .folio:hover svg{transform:translate(2px,-2px)}
 .folio:active{transform:scale(.96)}
@@ -175,7 +177,7 @@ textarea.in{min-height:118px;resize:vertical}
 .check input{position:absolute;opacity:0;width:1px;height:1px}
 .box{flex:0 0 auto;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;transition:background-color .2s,transform .35s var(--spring)}
 .box svg{width:16px;height:16px}
-.box path{stroke:var(--lima);stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s var(--ease) .05s}
+.box path{stroke:#fff;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s var(--ease) .05s}
 .check.on{background:var(--lima-soft);box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
 .check.on .box{background:var(--ink);transform:rotate(-6deg)}
 .check.on .box path{stroke-dashoffset:0}
@@ -197,7 +199,7 @@ textarea.in{min-height:118px;resize:vertical}
   .bar{padding:16px 28px}
 }
 @media (max-width:899px){
-  .step[data-step=pacotes] .qn{margin-bottom:8px}
+  .step[data-step=pacotes] .qn{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--ink);background:#efeef2;border:2px solid var(--ink);border-radius:99px;padding:7px 12px 7px 13px;margin-bottom:14px;align-self:flex-start}
   .step[data-step=pacotes] .qh{font-size:14px;margin-top:6px}
   .tabs{margin-top:14px}
   .pk-rail{margin-top:10px;padding-bottom:10px}
@@ -223,7 +225,7 @@ fbq('init','928613629805900');fbq('track','PageView');
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=928613629805900&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
-<div class="bar" id="bar">
+<div class="bar off" id="bar">
   <button class="back" id="back" type="button" aria-label="Voltar" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="track" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
   <span class="pct" id="pct" aria-hidden="true">0%</span>
