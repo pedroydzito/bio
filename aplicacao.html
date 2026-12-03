@@ -74,8 +74,7 @@ html.kb textarea.in{min-height:80px}
 .small{font-size:14px;color:var(--muted);margin-top:10px;max-width:38rem}
 
 /* perguntas */
-.qn{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--ink);background:#efeef2;border:2px solid var(--ink);border-radius:99px;padding:7px 12px 7px 13px;margin-bottom:14px;align-self:flex-start}
-.qn svg{width:12px;height:12px}
+.qn{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 auto;font-weight:800;font-size:14px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);background:#efeef2;border:2px solid var(--ink);border-radius:50%;padding:0;margin-bottom:14px;align-self:flex-start}
 .qt{font-size:clamp(25px,5.6vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.14}
 .qt label{cursor:text}
 .qh{margin-top:8px;font-size:15px;color:var(--muted)}
@@ -207,7 +206,7 @@ textarea.in{min-height:118px;resize:vertical}
   .bar{padding:16px 28px}
 }
 @media (max-width:899px){
-  .step[data-step=pacotes] .qn{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--ink);background:#efeef2;border:2px solid var(--ink);border-radius:99px;padding:7px 12px 7px 13px;margin-bottom:14px;align-self:flex-start}
+  .step[data-step=pacotes] .qn{width:30px;height:30px;font-size:13px;margin-bottom:10px}
   .step[data-step=pacotes] .qh{font-size:14px;margin-top:6px}
   .tabs{margin-top:14px}
   .pk-rail{margin-top:10px;padding-bottom:10px}
@@ -218,6 +217,30 @@ textarea.in{min-height:118px;resize:vertical}
   .step[data-step=pacotes] .check{margin-top:12px;padding:12px 14px;font-size:15px}
   .step[data-step=pacotes] .act{margin-top:18px}
 }
+@media (max-width:719px) and (max-height:760px){
+  .app{padding-top:60px;padding-bottom:24px}
+  .qn{width:30px;height:30px;font-size:13px;margin-bottom:10px}
+  .qt{font-size:clamp(22px,6.2vw,25px)}
+  .qh{font-size:14.5px;margin-top:6px}
+  .choices{gap:8px;margin-top:16px}
+  .choice{padding:9px 12px;font-size:15px;line-height:1.3}
+  .act{margin-top:18px}
+  .who{margin-bottom:14px}
+  .who img{width:44px;height:44px}
+  .rule{margin-bottom:12px}
+  .h1{font-size:clamp(30px,8.6vw,40px)}
+  .lead{font-size:15.5px;margin-top:12px}
+  .small{font-size:13px}
+}
+@media (max-width:719px) and (max-height:600px){
+  .app{padding-top:54px;padding-bottom:16px}
+  .choice{padding:8px 11px;font-size:14.5px}
+  .choice .key{width:24px;height:24px}
+  .h1{font-size:28px}
+  .who{margin-bottom:10px}
+  .lead{font-size:15px;margin-top:10px}
+  .lead+.lead{margin-top:6px}
+}
 @media (min-width:900px){
   .tabs{display:none}
   .pk-rail{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:22px 0 0;padding:4px 0 14px}
@@ -227,6 +250,7 @@ textarea.in{min-height:118px;resize:vertical}
 }
 </style>
 <script>
+if(/[?&]teste=1(&|$)/.test(location.search)){window.__fbqLog=[];window.fbq=function(){var a=[].slice.call(arguments);window.__fbqLog.push(a);try{console.info('[pixel teste]',a)}catch(e){}}}
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];f.__fbload=function(){if(t)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','928613629805900');fbq('track','PageView');
 </script>
@@ -274,7 +298,7 @@ fbq('init','928613629805900');fbq('track','PageView');
     <p class="qn"></p>
     <h2 class="qt"><label for="instagram">Tem Instagram?</label></h2>
     <p class="qh" id="hint-ig">Pode ser o teu ou o do negócio. Se não tiver, segue em frente.</p>
-    <div class="field"><div class="pre"><span aria-hidden="true">@</span><input class="in" id="instagram" name="instagram" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="usuario (opcional)"></div></div>
+    <div class="field"><div class="pre"><span aria-hidden="true">@</span><input class="in" id="instagram" name="instagram" type="text" maxlength="80" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="usuario (opcional)"></div></div>
   </section>
 
   <section class="step" data-step="negocio" data-q tabindex="-1" hidden>
