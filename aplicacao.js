@@ -1,304 +1,550 @@
 (function () {
+  "use strict";
   var ENDPOINT = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/aplicacoes_identidade";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxd2NzbmNybHp6bnh3a3NyY2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExNjI3MzEsImV4cCI6MjEwNjczODczMX0.WTdO308gbwEYOVhLdMQX7UtmnUwT6Jwf3NRdm8l6UjM";
+  var STORE = "aplicacao-respostas-v2";
 
-  var form = document.getElementById("form");
-  var button = document.getElementById("enviar");
-  var aviso = document.getElementById("aviso");
-  var status = document.getElementById("status");
-  var fluxo = document.getElementById("fluxo");
-  var sucesso = document.getElementById("sucesso");
+  var d = document;
+  var $ = function (id) { return d.getElementById(id); };
+  var form = $("form");
+  var steps = [].slice.call(d.querySelectorAll(".step"));
+  var fill = $("fill");
+  var pct = $("pct");
+  var track = $("track");
+  var back = $("back");
+  var status = $("status");
+  var aviso = $("aviso");
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var index = {};
+  var cur = -1;
+  var done = false;
   var sending = false;
+  var leadSent = false;
+  var autoTimer = 0;
+  var lastPct = -1;
+  var intent = 0;
 
-  var blocoIg = document.getElementById("bloco-ig");
-  var blocoWa = document.getElementById("bloco-wa");
-  var blocoOutro = document.getElementById("bloco-outro");
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+  /* ---------- montagem ---------- */
+  var questions = [];
+  steps.forEach(function (s, i) {
+    index[s.getAttribute("data-step")] = i;
+    if (s.hasAttribute("data-q")) {
+      questions.push(i);
+      s.querySelector(".qn").innerHTML = questions.length + " " + ARROW;
+      var act = d.createElement("div");
+      act.className = "act";
+      act.innerHTML = '<button class="btn" type="button" data-next><span class="lbl-next">Continuar</span> ' + ARROW +
+        '</button><span class="hint dk">ou aperta <b>Enter ↵</b></span>';
+      s.appendChild(act);
+    }
+    var kids = s.children;
+    for (var k = 0; k < kids.length; k++) kids[k].style.setProperty("--i", k);
+  });
+  var CHEGOU = index.chegou;
+  var PACOTES = index.pacotes;
+
+  [].forEach.call(d.querySelectorAll(".choices"), function (fs) {
+    [].forEach.call(fs.querySelectorAll(".choice"), function (c, i) {
+      var key = d.createElement("span");
+      key.className = "key";
+      key.setAttribute("aria-hidden", "true");
+      key.innerHTML = String.fromCharCode(65 + i) + CHECK.replace('stroke="currentColor"', "");
+      c.insertBefore(key, c.querySelector("span"));
+    });
+  });
+
+  /* ---------- respostas ---------- */
+  function val(id) { return $(id).value.trim(); }
   function checked(name) {
     var el = form.querySelector('input[name="' + name + '"]:checked');
     return el ? el.value : "";
   }
-
-  function syncContato() {
-    var modo = checked("contato_preferido");
-    var ig = modo === "Instagram" || modo === "Os dois";
-    var wa = modo === "WhatsApp" || modo === "Os dois";
-    blocoIg.hidden = !ig;
-    blocoWa.hidden = !wa;
+  function checkedAll(name) {
+    return [].map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (el) { return el.value; });
+  }
+  function wantsIdentidade() {
+    return checkedAll("necessidades").indexOf("identidade visual") > -1;
   }
 
-  function syncChegou() {
-    blocoOutro.hidden = checked("chegou") !== "Outro";
+  var ALTO_INVEST = ["R$ 2.200 a 3.500", "R$ 3.500 a 5.000", "acima de R$ 5.000"];
+  var ALTO_FAT = ["R$ 15 a 30 mil", "R$ 30 a 60 mil", "acima de R$ 60 mil"];
+  function rota() {
+    var nec = checkedAll("necessidades");
+    var ident = nec.indexOf("identidade visual") > -1;
+    var alto = ALTO_INVEST.indexOf(checked("investimento_faixa")) > -1 || ALTO_FAT.indexOf(checked("faturamento_faixa")) > -1;
+    if (ident && alto) return "identidade";
+    if (ident || nec.indexOf("site") > -1 || nec.indexOf("apresentação comercial") > -1) return "servico";
+    return "outro";
   }
 
-  form.addEventListener("change", function (event) {
-    if (event.target.name === "contato_preferido") syncContato();
-    if (event.target.name === "chegou") syncChegou();
+  /* ---------- sessionStorage ---------- */
+  function save() {
+    if (done) return;
+    try {
+      var data = { s: cur, f: {}, c: {} };
+      [].forEach.call(form.querySelectorAll(".in"), function (el) { data.f[el.id] = el.value; });
+      [].forEach.call(form.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked"), function (el) {
+        (data.c[el.name] = data.c[el.name] || []).push(el.value);
+      });
+      sessionStorage.setItem(STORE, JSON.stringify(data));
+    } catch (e) {}
+  }
+  function restore() {
+    try {
+      var data = JSON.parse(sessionStorage.getItem(STORE) || "null");
+      if (!data) return 0;
+      Object.keys(data.f || {}).forEach(function (id) { if ($(id)) $(id).value = data.f[id]; });
+      Object.keys(data.c || {}).forEach(function (name) {
+        [].forEach.call(form.querySelectorAll('input[name="' + name + '"]'), function (el) {
+          el.checked = data.c[name].indexOf(el.value) > -1;
+        });
+      });
+      var s = typeof data.s === "number" ? data.s : 0;
+      return s > 0 && s <= PACOTES ? s : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  /* ---------- navegação ---------- */
+  function setProgress(i) {
+    var total = wantsIdentidade() ? questions.length : questions.length - 1;
+    var q = questions.indexOf(i);
+    var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round((q / total) * 100);
+    fill.style.transform = "scaleX(" + p / 100 + ")";
+    track.setAttribute("aria-valuenow", p);
+    if (p !== lastPct) {
+      pct.textContent = p + "%";
+      if (lastPct >= 0 && !reduce) {
+        pct.classList.remove("pop");
+        void pct.offsetWidth;
+        pct.classList.add("pop");
+      }
+      lastPct = p;
+    }
+  }
+
+  function isLast(i) {
+    return i === PACOTES || (i === CHEGOU && !wantsIdentidade());
+  }
+  function syncNextLabel() {
+    var s = steps[cur];
+    var lbl = s && s.querySelector(".lbl-next");
+    if (lbl) lbl.textContent = isLast(cur) ? "Enviar aplicação" : "Continuar";
+  }
+
+  function focusStep(s) {
+    var field = s.querySelector(".in");
+    if (field && !s.querySelector(".choices") && !field.closest("[hidden]")) field.focus({ preventScroll: true });
+    else s.focus({ preventScroll: true });
+  }
+
+  function show(i, quiet) {
+    if (i === cur || i < 0 || i >= steps.length) return;
+    clearTimeout(autoTimer);
+    form.classList.toggle("voltar", i < cur);
+    if (cur >= 0) steps[cur].hidden = true;
+    steps[i].hidden = false;
+    cur = i;
+    aviso.hidden = true;
+    setProgress(i);
+    syncNextLabel();
+    back.disabled = i === 0 || done;
+    window.scrollTo(0, 0);
+    if (!quiet) focusStep(steps[i]);
+    save();
+  }
+
+  function go(i, replace, quiet) {
+    show(i, quiet);
+    try {
+      if (replace) history.replaceState({ s: i }, "");
+      else history.pushState({ s: i }, "");
+    } catch (e) {}
+  }
+
+  window.addEventListener("popstate", function (e) {
+    if (done) {
+      try { history.pushState({ s: cur }, ""); } catch (err) {}
+      return;
+    }
+    var i = e.state && typeof e.state.s === "number" ? e.state.s : 0;
+    if (i === PACOTES && !wantsIdentidade()) i = CHEGOU;
+    show(Math.min(i, PACOTES));
   });
 
-  function clearErrors() {
-    var errors = form.querySelectorAll(".field-error");
-    for (var i = 0; i < errors.length; i++) errors[i].remove();
-    var invalid = form.querySelectorAll("[aria-invalid]");
-    for (var j = 0; j < invalid.length; j++) invalid[j].removeAttribute("aria-invalid");
+  back.addEventListener("click", function () {
+    if (cur > 0 && !done) history.back();
+  });
+
+  function next() {
+    if (done || sending) return;
+    var s = steps[cur];
+    clearErrors(s);
+    var v = V[s.getAttribute("data-step")];
+    var err = v ? v() : null;
+    if (err) {
+      showError(err[0], err[1]);
+      return;
+    }
+    if (isLast(cur)) {
+      submit();
+      return;
+    }
+    go(cur + 1);
   }
 
-  function showFieldError(anchorId, message) {
-    var anchor = document.getElementById(anchorId);
-    var note = document.createElement("p");
-    note.className = "field-error";
+  form.addEventListener("click", function (e) {
+    if (e.target.closest("[data-next]")) {
+      e.preventDefault();
+      next();
+    }
+  });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+  });
+
+  /* ---------- erros ---------- */
+  function clearErrors(scope) {
+    [].forEach.call(scope.querySelectorAll(".err"), function (el) { el.remove(); });
+    [].forEach.call(scope.querySelectorAll("[aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); });
+  }
+  function shake(el) {
+    if (reduce) return;
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+  }
+  function showError(anchorId, message) {
+    var anchor = $(anchorId);
+    var note = d.createElement("p");
+    note.className = "err";
+    note.setAttribute("role", "alert");
     note.textContent = message;
-    if (!anchor) {
-      form.appendChild(note);
-      return form;
+    var host;
+    if (anchor.matches("input.in, textarea")) {
+      anchor.setAttribute("aria-invalid", "true");
+      host = anchor.closest(".field");
+      anchor.focus({ preventScroll: true });
+    } else {
+      host = anchor;
     }
-    if (anchor.matches("input, textarea")) anchor.setAttribute("aria-invalid", "true");
-    var check = anchor.closest(".check");
-    if (check) {
-      check.insertAdjacentElement("afterend", note);
-      return check;
+    host.insertAdjacentElement("afterend", note);
+    shake(host);
+    status.textContent = message;
+    if (note.getBoundingClientRect().bottom > window.innerHeight) {
+      note.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     }
-    var host = anchor.closest(".field") || anchor.parentElement || form;
-    host.appendChild(note);
-    return host;
+  }
+  function dropErrAfter(el) {
+    var nx = el && el.nextElementSibling;
+    if (nx && nx.classList.contains("err")) nx.remove();
   }
 
-  function isSemInstagram(value) {
-    var s = value.trim().toLowerCase();
-    return (
-      s === "ainda não tem" ||
-      s === "ainda nao tem" ||
-      s === "não tem" ||
-      s === "nao tem" ||
-      s === "sem instagram"
-    );
+  form.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.getAttribute("aria-invalid")) {
+      t.removeAttribute("aria-invalid");
+      dropErrAfter(t.closest(".field"));
+    }
+    if (t.id === "nome") syncNome();
+    save();
+  });
+
+  /* ---------- personalização ---------- */
+  var nomeSlots = d.querySelectorAll("[data-nome]");
+  function syncNome() {
+    var first = (val("nome").split(/\s+/)[0] || "").slice(0, 30);
+    for (var i = 0; i < nomeSlots.length; i++) nomeSlots[i].textContent = first ? ", " + first : "";
   }
 
-  function handleFrom(raw) {
-    var v = raw.trim();
-    v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "");
-    v = v.split(/[/?#]/)[0];
-    v = v.replace(/^@+/, "");
-    return v;
+  /* ---------- opções ---------- */
+  var blocoOutro = $("bloco-outro");
+  var blocoNecOutro = $("bloco-nec-outro");
+
+  function syncExtras() {
+    blocoOutro.hidden = checked("chegou") !== "Outro";
+    blocoNecOutro.hidden = checkedAll("necessidades").indexOf("outro") < 0;
+  }
+  function markSelected(input) {
+    var fs = input.closest(".choices");
+    [].forEach.call(fs.querySelectorAll(".choice"), function (c) {
+      c.classList.toggle("sel", c.querySelector("input").checked);
+    });
+    dropErrAfter(fs);
+    syncExtras();
+    if (input.name === "necessidades") {
+      syncNextLabel();
+      setProgress(cur);
+    }
   }
 
+  form.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.type === "radio" || (t.type === "checkbox" && t.closest(".choices"))) markSelected(t);
+    if (t.id === "ciente") {
+      $("check-ciente").classList.toggle("on", t.checked);
+      if (t.checked) dropErrAfter($("check-ciente"));
+    }
+    save();
+  });
+
+  /* toque, clique, espaço ou atalho de letra: escolhe e avança. Setas só escolhem. */
+  form.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.type !== "radio" && !(t.type === "checkbox" && t.closest(".choices"))) return;
+    markSelected(t);
+    var label = t.closest(".choice");
+    if (!reduce) {
+      label.classList.remove("pick");
+      void label.offsetWidth;
+      label.classList.add("pick");
+    }
+    clearTimeout(autoTimer);
+    if (t.type === "checkbox") {
+      if (t.value === "outro" && t.checked) setTimeout(function () { $("necessidade_outro").focus({ preventScroll: true }); }, 30);
+      return;
+    }
+    if (Date.now() - intent > 1200 || isLast(cur)) return;
+    if (t.name === "chegou" && t.value === "Outro") {
+      setTimeout(function () { $("chegou_outro").focus({ preventScroll: true }); }, 30);
+      return;
+    }
+    autoTimer = setTimeout(next, reduce ? 120 : 480);
+  });
+
+  /* ---------- teclado ---------- */
+  d.addEventListener("keydown", function (e) {
+    if (done || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    var t = e.target;
+    var s = steps[cur];
+    var typing = t.matches && t.matches("input.in, textarea");
+
+    if (e.key === "Enter") {
+      if (t.matches && t.matches("button, a")) return;
+      if (t.tagName === "TEXTAREA" && (e.shiftKey || !finePointer)) return;
+      e.preventDefault();
+      if (typing) {
+        var fields = [].filter.call(s.querySelectorAll(".in"), function (f) { return !f.closest("[hidden]"); });
+        var at = fields.indexOf(t);
+        if (at > -1 && at < fields.length - 1) {
+          fields[at + 1].focus();
+          return;
+        }
+      }
+      next();
+      return;
+    }
+    if (e.key === " ") intent = Date.now();
+    if (!typing && /^[a-fA-F]$/.test(e.key)) {
+      var c = s.querySelectorAll(".choice")[e.key.toUpperCase().charCodeAt(0) - 65];
+      if (c) {
+        intent = Date.now();
+        e.preventDefault();
+        c.querySelector("input").click();
+      }
+    }
+  });
+
+  /* ---------- ripple ---------- */
+  d.addEventListener("pointerdown", function (e) {
+    intent = Date.now();
+    if (reduce) return;
+    var el = e.target.closest(".btn, .choice, .tab, .back, .check");
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    el.style.setProperty("--x", e.clientX - r.left + "px");
+    el.style.setProperty("--y", e.clientY - r.top + "px");
+    el.classList.remove("rip");
+    void el.offsetWidth;
+    el.classList.add("rip");
+  }, { passive: true });
+
+  /* ---------- abas dos pacotes ---------- */
+  var rail = $("pk-rail");
+  var tabs = d.querySelectorAll(".tab");
+  var cards = rail.querySelectorAll(".pk");
+  function setTab(i) {
+    for (var k = 0; k < tabs.length; k++) {
+      tabs[k].classList.toggle("on", k === i);
+      tabs[k].setAttribute("aria-selected", k === i ? "true" : "false");
+    }
+  }
+  [].forEach.call(tabs, function (tab, i) {
+    tab.addEventListener("click", function () {
+      setTab(i);
+      var c = cards[i];
+      rail.scrollTo({ left: c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+    });
+  });
+  var railTick = false;
+  rail.addEventListener("scroll", function () {
+    if (railTick) return;
+    railTick = true;
+    requestAnimationFrame(function () {
+      railTick = false;
+      var mid = rail.scrollLeft + rail.clientWidth / 2;
+      var best = 0;
+      var dist = Infinity;
+      for (var k = 0; k < cards.length; k++) {
+        var dd = Math.abs(cards[k].offsetLeft + cards[k].offsetWidth / 2 - mid);
+        if (dd < dist) { dist = dd; best = k; }
+      }
+      setTab(best);
+    });
+  }, { passive: true });
+
+  /* ---------- validação ---------- */
+  function semInstagram(value) {
+    return /^(ainda )?n[ãa]o (tem|tenho)$|^sem instagram$|^-$/.test(value.trim().toLowerCase());
+  }
   function validHandle(raw) {
-    var handle = handleFrom(raw);
-    if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return null;
-    return "@" + handle;
+    var v = raw.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").split(/[/?#]/)[0].replace(/^@+/, "");
+    return /^[A-Za-z0-9._]{1,30}$/.test(v) ? "@" + v : null;
   }
-
   function phoneValue(raw) {
     var t = raw.trim();
     var digits = t.replace(/\D/g, "");
     if (digits.length < 10 || digits.length > 15) return null;
-    if (t.length <= 40) return t;
-    return digits.length <= 40 ? digits : null;
+    return t.length <= 40 ? t : digits;
   }
 
+  var V = {
+    nome: function () {
+      var v = val("nome");
+      if (v.length < 2 || v.length > 120) return ["nome", "Me diz como tu prefere ser chamado."];
+    },
+    whatsapp: function () {
+      if (!phoneValue(val("whatsapp"))) return ["whatsapp", "Confere o número. Precisa do DDD."];
+    },
+    instagram: function () {
+      var v = val("instagram");
+      if (v && !semInstagram(v) && !validHandle(v)) return ["instagram", "Escreve só o @, ou deixa em branco."];
+    },
+    negocio: function () {
+      var n = val("negocio");
+      var v = val("vende");
+      if (n.length < 2 || n.length > 200) return ["negocio", "Qual o nome do negócio?"];
+      if (v.length < 3 || v.length > 700) return ["vende", "Conta em poucas palavras o que ele vende."];
+    },
+    cidade: function () {
+      var v = val("cidade");
+      if (v.length < 2 || v.length > 80) return ["cidade", "Me diz a cidade e o estado."];
+    },
+    momento: function () {
+      if (!checked("momento")) return ["field-momento", "Escolhe a opção mais próxima do teu momento."];
+    },
+    necessidades: function () {
+      var nec = checkedAll("necessidades");
+      if (!nec.length) return ["field-necessidades", "Marca pelo menos uma opção."];
+      var o = val("necessidade_outro");
+      if (nec.indexOf("outro") > -1 && (o.length < 2 || o.length > 200)) return ["necessidade_outro", "Me conta o que seria."];
+    },
+    faturamento: function () {
+      if (!checked("faturamento_faixa")) return ["field-faturamento", "Escolhe uma faixa. Pode ser aproximada."];
+    },
+    investimento: function () {
+      if (!checked("investimento_faixa")) return ["field-investimento", "Escolhe uma faixa, ou marca que ainda não sabe."];
+    },
+    prazo: function () {
+      if (!checked("prazo")) return ["field-prazo", "Escolhe o prazo mais próximo."];
+    },
+    chegou: function () {
+      var c = checked("chegou");
+      if (!c) return ["field-chegou", "Me diz como tu chegou aqui."];
+      var o = val("chegou_outro");
+      if (c === "Outro" && (o.length < 2 || o.length > 80)) return ["chegou_outro", "Conta onde foi."];
+    },
+    pacotes: function () {
+      if (!$("ciente").checked) return ["check-ciente", "Marca a caixa pra confirmar que viu os valores."];
+    }
+  };
+
+  /* ---------- envio ---------- */
   function clipOrNull(value, max) {
     var v = (value || "").trim();
-    if (!v || v.length > max) return null;
-    return v;
+    return !v || v.length > max ? null : v;
   }
-
   function tracking() {
     var q = new URLSearchParams(window.location.search);
-    var utm = function (key) {
-      return clipOrNull(q.get(key), 200);
-    };
+    var utm = function (key) { return clipOrNull(q.get(key), 200); };
     var content = utm("utm_content");
     if (!content) {
       var parts = [];
-      var keys = ["fbclid", "ad_id", "adset_id"];
-      for (var i = 0; i < keys.length; i++) {
-        var bit = (q.get(keys[i]) || "").trim();
-        if (bit) parts.push(keys[i] + "=" + bit);
-      }
+      ["fbclid", "ad_id", "adset_id"].forEach(function (k) {
+        var bit = (q.get(k) || "").trim();
+        if (bit) parts.push(k + "=" + bit);
+      });
       var joined = parts.join("&");
       if (joined && joined.length <= 200) content = joined;
     }
-    return {
-      utm_source: utm("utm_source"),
-      utm_medium: utm("utm_medium"),
-      utm_campaign: utm("utm_campaign"),
-      utm_content: content
-    };
+    return { utm_source: utm("utm_source"), utm_medium: utm("utm_medium"), utm_campaign: utm("utm_campaign"), utm_content: content };
   }
 
-  function collect() {
-    var errors = [];
-    var nome = document.getElementById("nome").value.trim();
-    var negocio = document.getElementById("negocio").value.trim();
-    var vende = document.getElementById("vende").value.trim();
-    var igMarcaRaw = document.getElementById("ig_marca").value.trim();
-    var site = document.getElementById("site").value.trim();
-    var momento = checked("momento");
-    var porque = document.getElementById("porque").value.trim();
-    var prazo = checked("prazo");
-    var pacote = checked("pacote_interesse");
-    var pagamento = checked("pagamento_preferido");
-    var contato = checked("contato_preferido");
+  function firstInvalid() {
+    var last = wantsIdentidade() ? PACOTES : CHEGOU;
+    for (var i = 1; i <= last; i++) {
+      var v = V[steps[i].getAttribute("data-step")];
+      var err = v && v();
+      if (err) return { step: i, err: err };
+    }
+    return null;
+  }
+
+  function buildPayload(r) {
     var chegou = checked("chegou");
-    var outro = document.getElementById("chegou_outro").value.trim();
-    var cidade = document.getElementById("cidade").value.trim();
-    var mais = document.getElementById("mais").value.trim();
-    var ciente = document.getElementById("ciente").checked;
-    var querIg = contato === "Instagram" || contato === "Os dois";
-    var querWa = contato === "WhatsApp" || contato === "Os dois";
-
-    if (nome.length < 2 || nome.length > 120) {
-      errors.push(["nome", "Me diz como tu quer ser chamado."]);
-    }
-    if (negocio.length < 2 || negocio.length > 200) {
-      errors.push(["negocio", "Qual é o nome da marca?"]);
-    }
-    if (vende.length < 3 || vende.length > 700) {
-      errors.push(["vende", "Conta o que tu faz, ou o que a marca vende."]);
-    }
-
-    var igMarca = "";
-    if (!igMarcaRaw) {
-      errors.push(["ig_marca", "Me passa o @ da marca, ou escreve que ainda não tem."]);
-    } else if (isSemInstagram(igMarcaRaw)) {
-      igMarca = "ainda não tem";
-    } else {
-      igMarca = validHandle(igMarcaRaw);
-      if (!igMarca) errors.push(["ig_marca", "Escreve só o @, ou diz que ainda não tem."]);
-    }
-
-    if (site.length > 200 || /\s/.test(site)) {
-      errors.push(["site", "Confere o site. Sem espaço, e pode deixar em branco."]);
-    }
-
-    if (!momento) errors.push(["field-momento", "Escolhe o estágio da marca."]);
-    if (porque.length < 3 || porque.length > 500) {
-      errors.push(["porque", "Me conta por que agora."]);
-    }
-    if (!prazo) errors.push(["field-prazo", "Escolhe o prazo que tu tem em mente."]);
-    if (!pacote) errors.push(["field-pacote", "Escolhe o pacote, ou marca que ainda não sabe."]);
-    if (!pagamento) errors.push(["field-pagamento", "Escolhe a forma de pagamento."]);
-    if (!contato) errors.push(["field-contato", "Escolhe por onde eu te chamo."]);
-
-    var instagram = null;
-    if (querIg) {
-      instagram = validHandle(document.getElementById("ig_contato").value);
-      if (!instagram) errors.push(["ig_contato", "Me passa teu @."]);
-    }
-
-    var whatsapp = null;
-    if (querWa) {
-      whatsapp = phoneValue(document.getElementById("whatsapp").value);
-      if (!whatsapp) errors.push(["whatsapp", "Me passa teu WhatsApp com DDD."]);
-    }
-
-    if (!chegou) errors.push(["field-chegou", "Me diz como tu chegou aqui."]);
-    if (chegou === "Outro" && (outro.length < 2 || outro.length > 80)) {
-      errors.push(["chegou_outro", "Conta por onde tu chegou."]);
-    }
-    if (cidade.length < 2 || cidade.length > 80) {
-      errors.push(["cidade", "Me diz a cidade e o estado."]);
-    }
-    if (mais.length > 400) {
-      errors.push(["mais", "Encurta um pouco esse último texto."]);
-    }
-    if (!ciente) {
-      errors.push(["ciente", "Marca que tu está ciente dos valores pra eu receber a aplicação."]);
-    }
-
-    if (errors.length) return { errors: errors };
-
-    var chegouTexto = chegou === "Outro" ? "Outro: " + outro : chegou;
-    var linhas = [
-      vende,
+    var oQueVende = [
+      val("vende"),
       "",
-      "Por que agora: " + porque,
-      "Cidade: " + cidade,
-      "Chegou por: " + chegouTexto
-    ];
-    if (mais) linhas.push("Mais: " + mais);
-    var oQueVende = linhas.join("\n");
-    if (oQueVende.length > 2000) {
-      return { errors: [["vende", "Encurta um pouco as respostas pra eu conseguir receber."]] };
-    }
-
-    var presencaPartes = [];
-    if (igMarca) presencaPartes.push(igMarca);
-    if (site) presencaPartes.push(site);
-    var presenca = presencaPartes.join("\n");
-    if (presenca.length > 300) {
-      return { errors: [["site", "Site e Instagram juntos passaram do limite. Encurta o site."]] };
-    }
-
-    var utm = tracking();
-    var ua = (navigator.userAgent || "").slice(0, 500);
+      "Cidade: " + val("cidade"),
+      "Chegou por: " + (chegou === "Outro" ? "Outro: " + val("chegou_outro") : chegou)
+    ].join("\n");
+    var igRaw = val("instagram");
+    var ig = igRaw && !semInstagram(igRaw) ? validHandle(igRaw) : null;
+    var nec = checkedAll("necessidades");
     var payload = {
-      nome: nome,
-      negocio: negocio,
-      o_que_vende: oQueVende,
-      site_ou_instagram_do_negocio: presenca,
-      momento: momento,
-      prazo: prazo,
-      pacote_interesse: pacote,
-      pagamento_preferido: pagamento,
-      contato_preferido: contato,
-      ciente_valores: true
+      nome: val("nome"),
+      negocio: val("negocio"),
+      o_que_vende: oQueVende.slice(0, 2000),
+      site_ou_instagram_do_negocio: ig || "não informado",
+      momento: checked("momento"),
+      prazo: checked("prazo"),
+      pacote_interesse: "Ainda não sei, quero uma indicação",
+      pagamento_preferido: "Ainda vou ver",
+      contato_preferido: "WhatsApp",
+      ciente_valores: true,
+      whatsapp: phoneValue(val("whatsapp")),
+      faturamento_faixa: checked("faturamento_faixa"),
+      investimento_faixa: checked("investimento_faixa"),
+      necessidades: nec.join(", "),
+      rota: r
     };
-    if (whatsapp) payload.whatsapp = whatsapp;
-    if (instagram) payload.instagram = instagram;
+    if (nec.indexOf("outro") > -1) payload.necessidade_outro = val("necessidade_outro");
+    if (ig) payload.instagram = ig;
+    var ua = (navigator.userAgent || "").slice(0, 500);
     if (ua) payload.user_agent = ua;
-    if (utm.utm_source) payload.utm_source = utm.utm_source;
-    if (utm.utm_medium) payload.utm_medium = utm.utm_medium;
-    if (utm.utm_campaign) payload.utm_campaign = utm.utm_campaign;
-    if (utm.utm_content) payload.utm_content = utm.utm_content;
-
-    return { payload: payload };
+    var utm = tracking();
+    for (var k in utm) if (utm[k]) payload[k] = utm[k];
+    return payload;
   }
 
-  function showFail(offline) {
-    aviso.hidden = false;
-    aviso.textContent = offline
-      ? "Sem conexão agora. Quando a internet voltar, tenta de novo."
-      : "Não consegui enviar agora. Dá uma olhada na conexão e tenta de novo.";
-    status.textContent = aviso.textContent;
-  }
-
-  function showSuccess() {
-    fluxo.hidden = true;
-    sucesso.hidden = false;
-    var titulo = document.getElementById("sucesso-titulo");
-    if (titulo) titulo.focus();
-    window.scrollTo(0, 0);
-  }
-
-  syncContato();
-  syncChegou();
-
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
+  function submit() {
     if (sending) return;
-    syncContato();
-    syncChegou();
-    clearErrors();
-    aviso.hidden = true;
-
-    var result = collect();
-    if (result.errors) {
-      var first = null;
-      for (var i = 0; i < result.errors.length; i++) {
-        var host = showFieldError(result.errors[i][0], result.errors[i][1]);
-        if (!first) first = host;
-      }
-      if (first && first.scrollIntoView) {
-        first.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      status.textContent = "Tem campo pra ajustar antes de enviar.";
+    var bad = firstInvalid();
+    if (bad) {
+      go(bad.step);
+      showError(bad.err[0], bad.err[1]);
       return;
     }
-
+    var r = rota();
+    var button = steps[cur].querySelector("[data-next]");
     sending = true;
     button.disabled = true;
-    button.textContent = "Enviando...";
+    button.innerHTML = 'Enviando <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
     status.textContent = "Enviando a aplicação.";
 
     fetch(ENDPOINT, {
@@ -309,28 +555,86 @@
         "Content-Type": "application/json",
         Prefer: "return=minimal"
       },
-      body: JSON.stringify(result.payload)
+      body: JSON.stringify(buildPayload(r))
     })
       .then(function (response) {
         if (response.status !== 201) {
-          showFail(false);
+          fail(false);
           return;
         }
-        try {
-          if (typeof window.fbq === "function") window.fbq("track", "Lead");
-        } catch (err) {}
-        showSuccess();
-        sending = true;
+        success(r);
       })
       .catch(function () {
-        showFail(true);
-      })
-      .then(function () {
-        if (sucesso.hidden) {
-          sending = false;
-          button.disabled = false;
-          button.textContent = "Tentar de novo";
-        }
+        fail(true);
       });
-  });
+
+    function fail(offline) {
+      sending = false;
+      button.disabled = false;
+      button.innerHTML = '<span class="lbl-next">Tentar de novo</span> ' + ARROW;
+      aviso.hidden = false;
+      aviso.textContent = offline
+        ? "Sem conexão agora. Quando a internet voltar, tenta de novo."
+        : "Não consegui enviar agora. Tenta de novo em instantes.";
+      steps[cur].appendChild(aviso);
+      status.textContent = aviso.textContent;
+      shake(button);
+    }
+  }
+
+  function success(r) {
+    if (!leadSent) {
+      leadSent = true;
+      try {
+        if (typeof window.fbq === "function") {
+          window.fbq("track", "Lead", { rota: r });
+          if (r === "identidade") window.fbq("trackCustom", "LeadIdentidade", { rota: r });
+        }
+      } catch (err) {}
+    }
+    done = true;
+    try { sessionStorage.removeItem(STORE); } catch (e) {}
+    go(r === "identidade" ? index["fim-identidade"] : index["fim-contato"], true);
+    back.disabled = true;
+    status.textContent = "Aplicação recebida.";
+    if (!reduce) confetti();
+  }
+
+  function confetti() {
+    var box = d.createElement("div");
+    box.className = "confetti";
+    box.setAttribute("aria-hidden", "true");
+    var colors = ["var(--p-laranja)", "var(--p-limao)", "var(--p-lima)", "var(--lima)", "#fff"];
+    var html = "";
+    for (var i = 0; i < 36; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var rad = 140 + Math.random() * 260;
+      html += '<i style="--c:' + colors[i % colors.length] +
+        ";--x:" + Math.round(Math.cos(a) * rad) + "px;--y:" + Math.round(Math.sin(a) * rad + 120) +
+        "px;--r:" + Math.round(Math.random() * 720 - 360) + "deg;--d:" + Math.round(Math.random() * 120) + 'ms"></i>';
+    }
+    box.innerHTML = html;
+    d.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 1800);
+  }
+
+  /* ---------- início ---------- */
+  var startAt = restore();
+  syncExtras();
+  syncNome();
+  [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);
+  function markSelectedQuiet(i) { i.closest(".choice").classList.add("sel"); }
+  if ($("ciente").checked) $("check-ciente").classList.add("on");
+  if (startAt === PACOTES && !wantsIdentidade()) startAt = CHEGOU;
+  if (startAt > 0) steps[0].hidden = true;
+  go(startAt, true, true);
+
+  /* depois do carregamento: pixel da Meta (só PageView) sem atrasar o primeiro desenho */
+  function afterLoad() {
+    var run = function () { if (window.__fbload) window.__fbload(); };
+    if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 300);
+  }
+  if (d.readyState === "complete") afterLoad();
+  else window.addEventListener("load", afterLoad);
 })();
