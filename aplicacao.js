@@ -232,6 +232,7 @@
       submit();
       return;
     }
+    if (cur === 0) sendRow(0, "inicio", "", false);
     go(cur + 1);
   }
 
@@ -653,9 +654,10 @@
       } catch (err) {}
     }
     sendEtapa(cur, true);
+    sendRow(questions.length + 1, "rota", r, true);
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
-    try { sessionStorage.removeItem("aplicacao-sessao"); } catch (e) {}
+    try { sessionStorage.removeItem("aplicacao-sessao"); sessionStorage.removeItem("aplicacao-visita"); } catch (e) {}
     go(r === "identidade" ? index["fim-identidade"] : index["fim-contato"], true);
     back.disabled = true;
     status.textContent = "Aplicação recebida.";
@@ -714,6 +716,22 @@
       default: return val(step);
     }
   }
+  function sendRow(etapa, chave, resposta, concluido) {
+    var utm = tracking();
+    var row = {
+      sessao_id: sessao, etapa: etapa, etapa_chave: chave, resposta: (resposta || "").slice(0, 1000),
+      total_etapas: wantsIdentidade() ? questions.length : questions.length - 1,
+      concluido: !!concluido, user_agent: (navigator.userAgent || "").slice(0, 500)
+    };
+    for (var k in utm) row[k] = utm[k];
+    try {
+      fetch(ETAPAS, {
+        method: "POST", keepalive: true,
+        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(row)
+      }).catch(function () {});
+    } catch (e) {}
+  }
   var sentAnswer = {};
   function sendEtapa(i, concluido) {
     var step = steps[i].getAttribute("data-step");
@@ -721,25 +739,7 @@
     var resposta = respostaDe(step).slice(0, 1000);
     if (!concluido && sentAnswer[step] === resposta) return;
     sentAnswer[step] = resposta;
-    var utm = tracking();
-    var row = {
-      sessao_id: sessao,
-      etapa: questions.indexOf(i) + 1,
-      etapa_chave: KEYS[step],
-      resposta: resposta,
-      total_etapas: wantsIdentidade() ? questions.length : questions.length - 1,
-      concluido: !!concluido,
-      user_agent: (navigator.userAgent || "").slice(0, 500)
-    };
-    for (var k in utm) row[k] = utm[k];
-    try {
-      fetch(ETAPAS, {
-        method: "POST",
-        keepalive: true,
-        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify(row)
-      }).catch(function () {});
-    } catch (e) {}
+    sendRow(questions.indexOf(i) + 1, KEYS[step], resposta, concluido);
   }
 
 
@@ -775,6 +775,12 @@
   fitViewport();
 
   /* ---------- início ---------- */
+  try {
+    if (!sessionStorage.getItem("aplicacao-visita")) {
+      sessionStorage.setItem("aplicacao-visita", "1");
+      sendRow(0, "visita", "", false);
+    }
+  } catch (e) { sendRow(0, "visita", "", false); }
   var startAt = restore();
   if (!val("whatsapp")) $("whatsapp").value = "+55 ";
   syncExtras();
