@@ -24,6 +24,7 @@
   var autoTimer = 0;
   var lastPct = -1;
   var intent = 0;
+  var lastNav = 0;
 
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -34,7 +35,7 @@
     index[s.getAttribute("data-step")] = i;
     if (s.hasAttribute("data-q")) {
       questions.push(i);
-      s.querySelector(".qn").innerHTML = questions.length + " " + ARROW;
+      s.querySelector(".qn").textContent = questions.length;
       var act = d.createElement("div");
       act.className = "act";
       act.innerHTML = '<button class="btn" type="button" data-next><span class="lbl-next">Continuar</span> ' + ARROW +
@@ -179,6 +180,7 @@
   function show(i, quiet) {
     if (i === cur || i < 0 || i >= steps.length) return;
     clearTimeout(autoTimer);
+    if (!quiet) lastNav = Date.now();
     form.classList.toggle("voltar", i < cur);
     form.classList.toggle("tall", steps[i].getAttribute("data-step") === "pacotes");
     if (cur >= 0) steps[cur].hidden = true;
@@ -228,6 +230,7 @@
       return;
     }
     if (!isLast(cur)) sendEtapa(cur, false);
+    if (steps[cur].getAttribute("data-step") === "whatsapp") matchPhone();
     if (isLast(cur)) {
       submit();
       return;
@@ -239,6 +242,8 @@
   form.addEventListener("click", function (e) {
     if (e.target.closest("[data-next]")) {
       e.preventDefault();
+      /* toque duplo ou toque que "atravessa" pra tela nova: ignora (teclado não tem esse problema) */
+      if (e.detail > 0 && Date.now() - lastNav < 400) return;
       next();
     }
   });
@@ -292,6 +297,7 @@
     if (t.id === "nome") syncNome();
     if (t.id === "whatsapp") maskPhone(t, e.inputType);
     if (t.id === "instagram" && /[@\s]|instagram\.com/i.test(t.value)) t.value = t.value.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[@\s]/g, "").split(/[/?#]/)[0];
+    if (t.id === "instagram" && /[^A-Za-z0-9._]/.test(t.value)) t.value = t.value.replace(/[^A-Za-z0-9._]/g, "").slice(0, 30);
     save();
   });
 
@@ -360,6 +366,10 @@
   form.addEventListener("click", function (e) {
     var t = e.target;
     if (t.type !== "radio" && !(t.type === "checkbox" && t.closest(".choices"))) return;
+    if (e.detail > 0 && Date.now() - lastNav < 400) {
+      e.preventDefault();
+      return;
+    }
     markSelected(t);
     var label = t.closest(".choice");
     if (!reduce) {
@@ -595,6 +605,13 @@
     for (var k in utm) if (utm[k]) payload[k] = utm[k];
     return payload;
   }
+  function leadExtras() {
+    var x = extras();
+    x.event_id = leadIds.lead;
+    x.event_id_qualificado = leadIds.qual;
+    x.sessao_id = sessao;
+    return x;
+  }
 
   function submit() {
     if (sending) return;
@@ -608,19 +625,13 @@
     var button = steps[cur].querySelector("[data-next]");
     sending = true;
     button.disabled = true;
+    back.disabled = true;
     button.innerHTML = 'Enviando <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
     status.textContent = "Enviando a aplicação.";
 
-    fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        apikey: ANON,
-        Authorization: "Bearer " + ANON,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify(buildPayload(r))
-    })
+    if (!leadIds) leadIds = { lead: uuid(), qual: null };
+    leadIds.qual = qualificado(r) ? leadIds.qual || uuid() : null;
+    post(ENDPOINT, buildPayload(r), leadExtras(), false)
       .then(function (response) {
         if (response.status !== 201) {
           fail(false);
@@ -635,6 +646,7 @@
     function fail(offline) {
       sending = false;
       button.disabled = false;
+      back.disabled = false;
       button.innerHTML = '<span class="lbl-next">Tentar de novo</span> ' + ARROW;
       aviso.hidden = false;
       aviso.textContent = offline
@@ -647,17 +659,19 @@
   }
 
   function success(r) {
+    sendEtapa(cur, true);
     if (!leadSent) {
       leadSent = true;
-      try {
-        if (typeof window.fbq === "function") {
-          window.fbq("track", "Lead", { rota: r });
-          if (r === "identidade") window.fbq("trackCustom", "LeadIdentidade", { rota: r });
-        }
-      } catch (err) {}
+      matchPhone();
+      var inv = checked("investimento_faixa");
+      px("track", "Lead", {
+        rota: r, faixa_investimento: inv, faixa_faturamento: checked("faturamento_faixa"),
+        content_name: "Aplicação identidade", value: VALOR[inv] || 0, currency: "BRL"
+      }, leadIds.lead);
+      if (leadIds.qual) px("trackCustom", "LeadQualificado", { rota: r, faixa_investimento: inv, value: VALOR[inv] || 0, currency: "BRL" }, leadIds.qual);
+      if (r === "identidade") px("trackCustom", "LeadIdentidade", { rota: r }, uuid());
     }
-    sendEtapa(cur, true);
-    sendRow(questions.length + 1, "rota", r, true);
+    sendRow(questions.length + 1, "rota", r, true, leadIds.lead);
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
     try { sessionStorage.removeItem("aplicacao-sessao"); sessionStorage.removeItem("aplicacao-visita"); } catch (e) {}
@@ -719,7 +733,7 @@
       default: return val(step);
     }
   }
-  function sendRow(etapa, chave, resposta, concluido) {
+  function sendRow(etapa, chave, resposta, concluido, eventId) {
     var utm = tracking();
     var row = {
       sessao_id: sessao, etapa: etapa, etapa_chave: chave, resposta: (resposta || "").slice(0, 1000),
@@ -727,13 +741,9 @@
       concluido: !!concluido, user_agent: (navigator.userAgent || "").slice(0, 500)
     };
     for (var k in utm) row[k] = utm[k];
-    try {
-      fetch(ETAPAS, {
-        method: "POST", keepalive: true,
-        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify(row)
-      }).catch(function () {});
-    } catch (e) {}
+    var x = extras();
+    x.event_id = eventId || null;
+    try { post(ETAPAS, row, x, true).catch(function () {}); } catch (e) {}
   }
   var sentAnswer = {};
   function sendEtapa(i, concluido) {
@@ -742,8 +752,137 @@
     var resposta = respostaDe(step).slice(0, 1000);
     if (!concluido && sentAnswer[step] === resposta) return;
     sentAnswer[step] = resposta;
-    sendRow(questions.indexOf(i) + 1, KEYS[step], resposta, concluido);
+    var n = questions.indexOf(i) + 1;
+    var total = wantsIdentidade() ? questions.length : questions.length - 1;
+    var params = { etapa: n, pergunta: KEYS[step], progresso: Math.min(100, Math.round((n / total) * 100)) };
+    if (n >= questions.indexOf(index.investimento) + 1) params.rota = rota();
+    var extra = PX_RESP[step] && PX_RESP[step]();
+    if (extra) params[extra[0]] = extra[1];
+    if (step === "nome" && !flag("aplicacao-fstart")) px("trackCustom", "FormStart", {}, "start-" + sessao);
+    var id = uuid();
+    px("trackCustom", "FormStep", params, id);
+    sendRow(n, KEYS[step], resposta, concluido, id);
   }
+
+  /* ---------- pixel e rastreamento ---------- */
+  var PIXEL = "928613629805900";
+  var T0 = Date.now();
+  var REF = (d.referrer || "").slice(0, 1000);
+  var leadIds = null;
+  var VALOR = {
+    "até R$ 1.000": 0, "R$ 1.000 a 2.200": 1000, "R$ 2.200 a 3.500": 2200,
+    "R$ 3.500 a 5.000": 3500, "acima de R$ 5.000": 5000, "ainda não sei": 0
+  };
+  var CURTO = {
+    "Estou começando do zero e quero nascer com um visual forte": "do zero",
+    "Já atuo, mas a marca de hoje não passa o valor do que eu faço": "marca não passa valor",
+    "Já sou consolidado e quero subir o nível": "consolidado",
+    "Estou mudando de nicho ou de formato": "mudando de nicho",
+    "Preciso ainda em dezembro": "dezembro",
+    "Quero começar em janeiro": "janeiro",
+    "Tenho uns 30 a 60 dias": "30 a 60 dias",
+    "Ainda não tenho prazo, quero entender o processo": "sem prazo"
+  };
+  function curto(v) { return CURTO[v] || v; }
+  /* só respostas de múltipla escolha que não identificam a pessoa (nunca texto livre) */
+  var PX_RESP = {
+    momento: function () { return ["momento", curto(checked("momento"))]; },
+    necessidades: function () { return ["necessidades", checkedAll("necessidades").join(", ")]; },
+    faturamento: function () { return ["faixa_faturamento", checked("faturamento_faixa")]; },
+    investimento: function () { return ["faixa_investimento", checked("investimento_faixa")]; },
+    prazo: function () { return ["prazo", curto(checked("prazo"))]; },
+    chegou: function () { return ["origem", checked("chegou")]; }
+  };
+  function qualificado(r) { return r === "identidade" && (VALOR[checked("investimento_faixa")] || 0) >= 2000; }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    try { crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.random() * 256; }
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = [].map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+  function flag(key) {
+    try {
+      if (sessionStorage.getItem(key)) return true;
+      sessionStorage.setItem(key, "1");
+    } catch (e) {}
+    return false;
+  }
+  function px(kind, name, params, id) {
+    try { if (typeof window.fbq === "function") window.fbq(kind, name, params || {}, { eventID: id }); } catch (e) {}
+  }
+  var lastPh = "";
+  function matchPhone() {
+    var p = phoneValue(val("whatsapp"));
+    var digits = p ? p.replace(/\D/g, "") : "";
+    if (digits && digits.length <= 11) digits = "55" + digits;
+    if (!digits || digits === lastPh) return;
+    lastPh = digits;
+    try { if (typeof window.fbq === "function") window.fbq("init", PIXEL, { ph: digits }); } catch (e) {}
+  }
+  function cookie(name) {
+    var m = d.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
+  }
+  function device() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
+    if (/Mobi|iPhone|iPod|Android/i.test(ua)) return "mobile";
+    return "desktop";
+  }
+  function horaLocal() {
+    var t = new Date(), o = -t.getTimezoneOffset();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + " " + p(t.getHours()) + ":" + p(t.getMinutes()) + ":" + p(t.getSeconds()) +
+      " " + (o >= 0 ? "+" : "-") + p(Math.floor(Math.abs(o) / 60)) + ":" + p(Math.abs(o) % 60);
+  }
+  function extras() {
+    var q = new URLSearchParams(window.location.search);
+    var fbclid = clipOrNull(q.get("fbclid"), 500);
+    return {
+      utm_term: clipOrNull(q.get("utm_term"), 200),
+      fbclid: fbclid,
+      fbc: clipOrNull(cookie("_fbc"), 600) || (fbclid ? "fb.1." + T0 + "." + fbclid : null),
+      fbp: clipOrNull(cookie("_fbp"), 200),
+      referrer: REF || null,
+      device: device(),
+      hora_local: horaLocal()
+    };
+  }
+  /* manda com os campos extras; se o banco ainda não tiver essas colunas (400), reenvia só o formato antigo */
+  var semExtras = {};
+  function post(url, base, extra, keepalive) {
+    var body = base;
+    if (!semExtras[url]) {
+      body = {};
+      for (var k in base) body[k] = base[k];
+      for (var j in extra) if (extra[j] != null) body[j] = extra[j];
+    }
+    var send = function (b) {
+      return fetch(url, {
+        method: "POST", keepalive: !!keepalive,
+        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(b)
+      });
+    };
+    return send(body).then(function (res) {
+      if (res.status === 400 && body !== base) {
+        semExtras[url] = true;
+        return send(base);
+      }
+      return res;
+    });
+  }
+  var agenda = $("agenda");
+  var agendaSent = false;
+  agenda.addEventListener("click", function () {
+    if (agendaSent) return;
+    agendaSent = true;
+    var id = uuid();
+    px("trackCustom", "AgendaClick", { rota: "identidade" }, id);
+    sendRow(questions.length + 2, "agenda", "clicou na agenda", true, id);
+  });
 
 
   /* ---------- teclado do celular: a tela acompanha a área visível ---------- */
