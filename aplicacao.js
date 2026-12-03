@@ -192,7 +192,6 @@
     window.scrollTo(0, 0);
     if (!quiet) focusStep(steps[i]);
     save();
-    if (!done && typeof savePartial === "function") savePartial(false);
   }
 
   function go(i, replace, quiet) {
@@ -227,6 +226,7 @@
       showError(err[0], err[1]);
       return;
     }
+    if (!isLast(cur)) sendEtapa(cur, false);
     if (isLast(cur)) {
       submit();
       return;
@@ -288,9 +288,31 @@
       dropErrAfter(t.closest(".field"));
     }
     if (t.id === "nome") syncNome();
+    if (t.id === "whatsapp") maskPhone(t, e.inputType);
+    if (t.id === "instagram" && /[@\s]|instagram\.com/i.test(t.value)) t.value = t.value.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[@\s]/g, "").split(/[/?#]/)[0];
     save();
   });
 
+
+  var prevPhone = "";
+  function maskPhone(el, how) {
+    var digits = el.value.replace(/\D/g, "").slice(0, 15);
+    if (digits && el.value.trim().charAt(0) !== "+" && !(digits.slice(0, 2) === "55" && digits.length >= 12)) digits = ("55" + digits).slice(0, 15);
+    if (how === "deleteContentBackward" && digits === prevPhone.replace(/\D/g, "") && el.value.length < prevPhone.length) digits = digits.slice(0, -1);
+    var v;
+    if (!digits) v = "";
+    else if (digits.slice(0, 2) === "55") {
+      var r = digits.slice(2, 13), dd = r.slice(0, 2), n = r.slice(2);
+      v = "+55";
+      if (dd) v += " (" + dd + (dd.length === 2 ? ")" : "");
+      if (n) {
+        var cut = n.length > 8 ? 5 : 4;
+        v += " " + (n.length > cut ? n.slice(0, cut) + "-" + n.slice(cut) : n);
+      }
+    } else v = "+" + digits;
+    if (el.value !== v) el.value = v;
+    prevPhone = v;
+  }
   /* ---------- personalização ---------- */
   var nomeSlots = d.querySelectorAll("[data-nome]");
   function syncNome() {
@@ -446,6 +468,7 @@
     var t = raw.trim();
     var digits = t.replace(/\D/g, "");
     if (digits.length < 10 || digits.length > 15) return null;
+    if (digits.slice(0, 2) === "55" && t.charAt(0) === "+" && (digits.length < 12 || digits.length > 13)) return null;
     return t.length <= 40 ? t : digits;
   }
 
@@ -628,7 +651,7 @@
         }
       } catch (err) {}
     }
-    savePartial(true);
+    sendEtapa(cur, true);
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
     try { sessionStorage.removeItem("aplicacao-sessao"); } catch (e) {}
@@ -657,61 +680,70 @@
   }
 
 
-  /* ---------- respostas parciais (análise de abandono) ---------- */
-  var RPC = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/rpc/salvar_aplicacao_parcial";
+  /* ---------- progresso por etapa (análise de abandono) ---------- */
+  var ETAPAS = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/aplicacao_etapas";
   var sessao = (function () {
     var id = "";
     try { id = sessionStorage.getItem("aplicacao-sessao") || ""; } catch (e) {}
-    if (!/^[0-9a-f-]{36}$/.test(id)) {
-      id = window.crypto && crypto.randomUUID ? crypto.randomUUID() :
-        "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) {
-          return (c ^ (Math.random() * 16) >> (c / 4)).toString(16);
-        });
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+      id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
       try { sessionStorage.setItem("aplicacao-sessao", id); } catch (e) {}
     }
     return id;
   })();
-  function respostas() {
-    return {
-      nome: val("nome"), whatsapp: val("whatsapp"), instagram: val("instagram"),
-      negocio: val("negocio"), vende: val("vende"), cidade: val("cidade"),
-      momento: checked("momento"), necessidades: checkedAll("necessidades").join(", "),
-      necessidade_outro: val("necessidade_outro"), faturamento: checked("faturamento_faixa"),
-      investimento: checked("investimento_faixa"), prazo: checked("prazo"),
-      chegou: checked("chegou"), chegou_outro: val("chegou_outro"), ciente: $("ciente").checked
-    };
+  var KEYS = {
+    nome: "nome", whatsapp: "whatsapp", instagram: "instagram", negocio: "negocio", cidade: "cidade",
+    momento: "momento", necessidades: "necessidade", faturamento: "faturamento", investimento: "investimento",
+    prazo: "prazo", chegou: "chegou", pacotes: "pacote"
+  };
+  function respostaDe(step) {
+    switch (step) {
+      case "whatsapp": return phoneValue(val("whatsapp")) || "";
+      case "instagram": var ig = val("instagram"); return ig ? validHandle(ig) || ig : "";
+      case "negocio": return val("negocio") + " | " + val("vende");
+      case "momento": return checked("momento");
+      case "necessidades":
+        var nec = checkedAll("necessidades").join(", ");
+        return nec.indexOf("outro") > -1 ? nec + " (" + val("necessidade_outro") + ")" : nec;
+      case "faturamento": return checked("faturamento_faixa");
+      case "investimento": return checked("investimento_faixa");
+      case "prazo": return checked("prazo");
+      case "chegou": var c = checked("chegou"); return c === "Outro" ? "Outro: " + val("chegou_outro") : c;
+      case "pacotes": return $("ciente").checked ? "ciente dos valores" : "";
+      default: return val(step);
+    }
   }
-  var lastSent = "";
-  function savePartial(finalizou) {
-    if (cur < 1 && !finalizou) return;
-    var q = questions.indexOf(cur);
-    var body = JSON.stringify({
-      p_sessao: sessao,
-      p_etapa: steps[cur].getAttribute("data-step"),
-      p_etapa_num: q < 0 ? null : q + 1,
-      p_progresso: lastPct < 0 ? 0 : lastPct,
-      p_finalizou: !!finalizou,
-      p_respostas: respostas(),
-      p_utm: tracking(),
-      p_user_agent: (navigator.userAgent || "").slice(0, 500)
-    });
-    if (body === lastSent) return;
-    lastSent = body;
+  var sentAnswer = {};
+  function sendEtapa(i, concluido) {
+    var step = steps[i].getAttribute("data-step");
+    if (!KEYS[step]) return;
+    var resposta = respostaDe(step).slice(0, 1000);
+    if (!concluido && sentAnswer[step] === resposta) return;
+    sentAnswer[step] = resposta;
+    var utm = tracking();
+    var row = {
+      sessao_id: sessao,
+      etapa: questions.indexOf(i) + 1,
+      etapa_chave: KEYS[step],
+      resposta: resposta,
+      total_etapas: wantsIdentidade() ? questions.length : questions.length - 1,
+      concluido: !!concluido,
+      user_agent: (navigator.userAgent || "").slice(0, 500)
+    };
+    for (var k in utm) row[k] = utm[k];
     try {
-      fetch(RPC, {
+      fetch(ETAPAS, {
         method: "POST",
         keepalive: true,
         headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: body
+        body: JSON.stringify(row)
       }).catch(function () {});
     } catch (e) {}
   }
-  d.addEventListener("visibilitychange", function () {
-    if (d.visibilityState === "hidden" && !done) savePartial(false);
-  });
 
   /* ---------- início ---------- */
   var startAt = restore();
+  if (!val("whatsapp")) $("whatsapp").value = "+55 ";
   syncExtras();
   syncNome();
   [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);

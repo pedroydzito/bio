@@ -172,6 +172,10 @@ textarea.in{min-height:118px;resize:vertical}
 .folio:active{transform:scale(.96)}
 .multi .key{border-radius:50%}
 .step[data-end] .act .btn{max-width:100%;white-space:normal;text-align:left;line-height:1.2}
+.pre{position:relative}
+.pre span{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:700;pointer-events:none;z-index:1}
+.pre .in{padding-left:36px}
+.pre:focus-within span{transform:translate(-2px,calc(-50% - 2px))}
 /* aceite */
 .check{position:relative;overflow:hidden;display:flex;gap:14px;align-items:flex-start;margin-top:22px;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer;font-weight:600;line-height:1.4;user-select:none;transition:background-color .2s,box-shadow .25s var(--ease),transform .25s var(--spring)}
 .check input{position:absolute;opacity:0;width:1px;height:1px}
@@ -205,8 +209,8 @@ textarea.in{min-height:118px;resize:vertical}
   .pk-rail{margin-top:10px;padding-bottom:10px}
   .pk{padding:14px 16px 16px}
   .price{font-size:30px;margin-top:12px}
-  .pk ul{margin-top:12px;padding-top:12px;gap:6px}
-  .pk li{font-size:14px}
+  .pk ul{margin-top:10px;padding-top:10px;gap:5px}
+  .pk li{font-size:13.5px}
   .step[data-step=pacotes] .check{margin-top:12px;padding:12px 14px;font-size:15px}
   .step[data-step=pacotes] .act{margin-top:18px}
 }
@@ -258,15 +262,15 @@ fbq('init','928613629805900');fbq('track','PageView');
   <section class="step" data-step="whatsapp" data-q tabindex="-1" hidden>
     <p class="qn"></p>
     <h2 class="qt"><label for="whatsapp">Prazer<span data-nome></span>. Qual teu WhatsApp?</label></h2>
-    <p class="qh" id="hint-wa">Com DDD. É por lá que eu te respondo.</p>
-    <div class="field"><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" aria-describedby="hint-wa" enterkeyhint="next" placeholder="(00) 00000-0000"></div>
+    <p class="qh" id="hint-wa">Só o DDD e o número. É por lá que eu te respondo.</p>
+    <div class="field"><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" aria-describedby="hint-wa" enterkeyhint="next" value="+55 " placeholder="+55 (00) 00000-0000"></div>
   </section>
 
   <section class="step" data-step="instagram" data-q tabindex="-1" hidden>
     <p class="qn"></p>
     <h2 class="qt"><label for="instagram">Tem Instagram?</label></h2>
     <p class="qh" id="hint-ig">Pode ser o teu ou o do negócio. Se não tiver, segue em frente.</p>
-    <div class="field"><input class="in" id="instagram" name="instagram" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="@usuario (opcional)"></div>
+    <div class="field"><div class="pre"><span aria-hidden="true">@</span><input class="in" id="instagram" name="instagram" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="usuario (opcional)"></div></div>
   </section>
 
   <section class="step" data-step="negocio" data-q tabindex="-1" hidden>
