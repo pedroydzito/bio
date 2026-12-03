@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aplicação pra identidade visual · Pedro Lima</title>
-<meta name="description" content="Identidade visual da Lima_. Vê o que entra em cada pacote, os valores, e aplica pra conversar com o Pedro.">
+<meta name="description" content="Identidade visual com o Pedro Lima. Responde algumas perguntas rápidas sobre o teu negócio e a gente conversa.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://bio.1pedrolima.com/aplicacao">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aplicação pra identidade visual · Pedro Lima">
-<meta property="og:description" content="Vê o que entra em cada pacote, os valores, e me conta da tua marca.">
+<meta property="og:description" content="Responde algumas perguntas rápidas sobre o teu negócio e a gente conversa.">
 <meta property="og:url" content="https://bio.1pedrolima.com/aplicacao">
 <meta property="og:image" content="https://bio.1pedrolima.com/assets/og.png">
 <meta property="og:locale" content="pt_BR">
@@ -144,18 +144,7 @@ textarea.in{min-height:118px;resize:vertical}
 .work:active,.pk:active{transform:scale(.98);box-shadow:1px 1px 0 var(--ink);transition-duration:.08s}
 
 /* trabalhos */
-.works{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:22px -20px 0;padding:4px 20px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.works::-webkit-scrollbar,.pk-rail::-webkit-scrollbar{display:none}
-.work{position:relative;flex:0 0 min(64vw,230px);scroll-snap-align:start;display:block;overflow:hidden;background:#fff;border:2px solid var(--ink);border-radius:16px;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .3s var(--spring),box-shadow .3s var(--ease)}
-.work figure{margin:0;overflow:hidden;border-bottom:2px solid var(--ink);background:var(--soft);aspect-ratio:480/268}
-.work img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
-.work span{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:800;font-size:14px;letter-spacing:-.02em}
-.work.all{display:flex;flex-direction:column;justify-content:space-between;padding:14px;background:var(--lima)}
-.work.all b{font-size:20px;letter-spacing:-.035em;line-height:1.1}
-.work.all svg{width:34px;height:34px;align-self:flex-end}
-.swipe{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:2px}
-.swipe svg{width:16px;height:16px;animation:slide 1.6s var(--ease) infinite}
-@keyframes slide{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.pk-rail::-webkit-scrollbar{display:none}
 
 /* pacotes */
 .tabs{display:flex;gap:8px;margin-top:20px}
@@ -175,6 +164,12 @@ textarea.in{min-height:118px;resize:vertical}
 .pay{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-weight:700;font-size:15px}
 .pay::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lima);border:1.5px solid var(--ink)}
 
+.folio{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-weight:700;font-size:15px;text-decoration:none;border-bottom:2px solid var(--lima);align-self:flex-start;transition:border-color .2s,transform .25s var(--spring)}
+.folio svg{width:16px;height:16px;transition:transform .3s var(--spring)}
+.folio:hover svg{transform:translate(2px,-2px)}
+.folio:active{transform:scale(.96)}
+.multi .key{border-radius:50%}
+.step[data-end] .act .btn{max-width:100%;white-space:normal;text-align:left;line-height:1.2}
 /* aceite */
 .check{position:relative;overflow:hidden;display:flex;gap:14px;align-items:flex-start;margin-top:22px;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer;font-weight:600;line-height:1.4;user-select:none;transition:background-color .2s,box-shadow .25s var(--ease),transform .25s var(--spring)}
 .check input{position:absolute;opacity:0;width:1px;height:1px}
@@ -185,8 +180,6 @@ textarea.in{min-height:118px;resize:vertical}
 .check.on .box{background:var(--ink);transform:rotate(-6deg)}
 .check.on .box path{stroke-dashoffset:0}
 .check:has(input:focus-visible){outline:3px solid var(--lima);outline-offset:3px}
-.resumo{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.resumo span{font-size:13px;font-weight:800;border:1.5px solid var(--ink);border-radius:99px;padding:4px 10px;background:var(--c)}
 .aviso{margin-top:16px;padding:12px 14px;border:2px solid var(--err);border-radius:12px;color:var(--err);font-weight:700;background:#fff}
 
 /* sucesso */
@@ -202,9 +195,18 @@ textarea.in{min-height:118px;resize:vertical}
 @media (min-width:720px){
   .app{padding:96px 32px 40px}
   .bar{padding:16px 28px}
-  .works{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:24px 0 0;padding:4px 0 14px}
-  .work{flex:none}
-  .swipe{display:none}
+}
+@media (max-width:899px){
+  .step[data-step=pacotes] .qn{margin-bottom:8px}
+  .step[data-step=pacotes] .qh{font-size:14px;margin-top:6px}
+  .tabs{margin-top:14px}
+  .pk-rail{margin-top:10px;padding-bottom:10px}
+  .pk{padding:14px 16px 16px}
+  .price{font-size:30px;margin-top:12px}
+  .pk ul{margin-top:12px;padding-top:12px;gap:6px}
+  .pk li{font-size:14px}
+  .step[data-step=pacotes] .check{margin-top:12px;padding:12px 14px;font-size:15px}
+  .step[data-step=pacotes] .act{margin-top:18px}
 }
 @media (min-width:900px){
   .tabs{display:none}
@@ -236,40 +238,130 @@ fbq('init','928613629805900');fbq('track','PageView');
     </a>
     <span class="rule" aria-hidden="true"></span>
     <h1 class="h1">Aplicação pra identidade visual</h1>
-    <p class="lead">Não adianta ter o melhor produto se a marca não acompanha. Eu faço identidade visual pra tua marca nascer (ou nascer de novo) com cara de quem sabe o que está fazendo.</p>
-    <p class="lead">Antes da gente conversar, eu preciso entender o teu momento e tu precisa ver o que entra em cada pacote, e quanto custa. Assim ninguém perde tempo.</p>
+    <p class="lead">Produto bom não se sustenta com marca fraca. Eu crio identidades visuais pra negócios que estão nascendo, ou renascendo, com a seriedade que eles merecem.</p>
+    <p class="lead">São poucas perguntas. Com elas eu entendo teu momento e já chego na conversa sabendo como ajudar.</p>
     <div class="act">
       <button class="btn big" type="button" data-next>Começar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <span class="hint">leva uns 3 minutos</span>
+      <span class="hint">leva uns 2 minutos</span>
     </div>
+    <a class="folio" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer">Ver portfólio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
   </section>
 
-  <section class="step wide" data-step="trabalhos" tabindex="-1" hidden>
-    <h2 class="h2">Alguns trabalhos</h2>
-    <p class="small">Conexión, Vex, Taís, Luna Sheeny, Martin Dahmer, Róger Nobles, Power Mentoria, Instituto Elpo, Vitor dos Santos.</p>
-    <div class="works">
-      <a class="work" href="https://brand.1pedrolima.com/conexion-idiomas" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/conexion.webp" alt="Identidade visual de Conexión" width="480" height="268" loading="lazy" decoding="async"></figure><span>Conexión</span></a>
-      <a class="work" href="https://brand.1pedrolima.com/vex" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/vex.webp" alt="Identidade visual de Vex" width="480" height="268" loading="lazy" decoding="async"></figure><span>Vex</span></a>
-      <a class="work" href="https://brand.1pedrolima.com/tais-veiga" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/tais.webp" alt="Identidade visual de Taís" width="480" height="268" loading="lazy" decoding="async"></figure><span>Taís</span></a>
-      <a class="work" href="https://brand.1pedrolima.com/luna-sheeny" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/luna.webp" alt="Identidade visual de Luna Sheeny" width="480" height="268" loading="lazy" decoding="async"></figure><span>Luna Sheeny</span></a>
-      <a class="work" href="https://brand.1pedrolima.com/martin-dahmer" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/martin.webp" alt="Identidade visual de Martin Dahmer" width="480" height="268" loading="lazy" decoding="async"></figure><span>Martin Dahmer</span></a>
-      <a class="work" href="https://brand.1pedrolima.com/roger-nobles" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/roger.webp" alt="Identidade visual de Róger Nobles" width="480" height="268" loading="lazy" decoding="async"></figure><span>Róger Nobles</span></a>
-      <a class="work" href="https://brand.1pedrolima.com/priscila-elpo" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/elpo.webp" alt="Identidade visual do Instituto Elpo" width="480" height="268" loading="lazy" decoding="async"></figure><span>Instituto Elpo</span></a>
-      <a class="work all" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer"><b>Ver portfólio completo</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-    </div>
-    <p class="swipe" aria-hidden="true">arrasta pro lado <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
-    <div class="act">
-      <button class="btn" type="button" data-next>Ver pacotes e valores <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </div>
+  <section class="step" data-step="nome" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="nome">Pra começar, como tu prefere ser chamado?</label></h2>
+    <div class="field"><input class="in" id="nome" name="nome" type="text" maxlength="120" autocomplete="given-name" enterkeyhint="next" placeholder="Teu nome"></div>
   </section>
 
-  <section class="step wide" data-step="pacotes" tabindex="-1" hidden>
-    <h2 class="h2">O que entra, e quanto custa</h2>
-    <p class="small">São três pacotes. O que muda é a profundidade, não o cuidado. O prazo conta a partir das tuas respostas e aprovações.</p>
+  <section class="step" data-step="whatsapp" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="whatsapp">Prazer<span data-nome></span>. Qual teu WhatsApp?</label></h2>
+    <p class="qh" id="hint-wa">Com DDD. É por lá que eu te respondo.</p>
+    <div class="field"><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" aria-describedby="hint-wa" enterkeyhint="next" placeholder="(00) 00000-0000"></div>
+  </section>
+
+  <section class="step" data-step="instagram" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="instagram">Tem Instagram?</label></h2>
+    <p class="qh" id="hint-ig">Pode ser o teu ou o do negócio. Se não tiver, segue em frente.</p>
+    <div class="field"><input class="in" id="instagram" name="instagram" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="@usuario (opcional)"></div>
+  </section>
+
+  <section class="step" data-step="negocio" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="negocio">Me fala do negócio.</label></h2>
+    <div class="field"><input class="in" id="negocio" name="negocio" type="text" maxlength="200" autocomplete="organization" enterkeyhint="next" placeholder="Nome da marca ou empresa"></div>
+    <div class="field"><label class="lbl" for="vende">O que ele vende ou oferece?</label><textarea class="in" id="vende" name="vende" maxlength="700" enterkeyhint="next" placeholder="Em poucas linhas"></textarea></div>
+  </section>
+
+  <section class="step" data-step="cidade" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="cidade">De onde tu é?</label></h2>
+    <div class="field"><input class="in" id="cidade" name="cidade" type="text" maxlength="80" autocomplete="address-level2" enterkeyhint="next" placeholder="Cidade e estado"></div>
+  </section>
+
+  <section class="step" data-step="momento" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-momento">Em que momento a marca está?</h2>
+    <fieldset class="choices" id="field-momento" aria-labelledby="t-momento">
+      <label class="choice"><input type="radio" name="momento" value="Estou começando do zero e quero nascer com um visual forte"><span>Começando do zero, e quero nascer com um visual forte</span></label>
+      <label class="choice"><input type="radio" name="momento" value="Já atuo, mas a marca de hoje não passa o valor do que eu faço"><span>Já atuo, mas a marca de hoje não mostra o valor do meu trabalho</span></label>
+      <label class="choice"><input type="radio" name="momento" value="Já sou consolidado e quero subir o nível"><span>Já sou consolidado e quero subir o nível</span></label>
+      <label class="choice"><input type="radio" name="momento" value="Estou mudando de nicho ou de formato"><span>Mudando de nicho ou de formato</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="necessidades" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-necessidades">Do que tu precisa agora?</h2>
+    <p class="qh">Pode marcar mais de uma opção.</p>
+    <fieldset class="choices multi" id="field-necessidades" aria-labelledby="t-necessidades">
+      <label class="choice"><input type="checkbox" name="necessidades" value="identidade visual"><span>Identidade visual</span></label>
+      <label class="choice"><input type="checkbox" name="necessidades" value="site"><span>Site</span></label>
+      <label class="choice"><input type="checkbox" name="necessidades" value="apresentação comercial"><span>Apresentação comercial</span></label>
+      <label class="choice"><input type="checkbox" name="necessidades" value="outro"><span>Outra coisa</span></label>
+    </fieldset>
+    <div class="field sub" id="bloco-nec-outro" hidden><label class="lbl" for="necessidade_outro">O que seria?</label><input class="in" id="necessidade_outro" name="necessidade_outro" type="text" maxlength="200" enterkeyhint="next"></div>
+  </section>
+
+  <section class="step" data-step="faturamento" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-faturamento">Quanto o negócio fatura por mês, mais ou menos?</h2>
+    <fieldset class="choices" id="field-faturamento" aria-labelledby="t-faturamento">
+      <label class="choice"><input type="radio" name="faturamento_faixa" value="até R$ 5 mil"><span>Até R$ 5 mil</span></label>
+      <label class="choice"><input type="radio" name="faturamento_faixa" value="R$ 5 a 15 mil"><span>R$ 5 a 15 mil</span></label>
+      <label class="choice"><input type="radio" name="faturamento_faixa" value="R$ 15 a 30 mil"><span>R$ 15 a 30 mil</span></label>
+      <label class="choice"><input type="radio" name="faturamento_faixa" value="R$ 30 a 60 mil"><span>R$ 30 a 60 mil</span></label>
+      <label class="choice"><input type="radio" name="faturamento_faixa" value="acima de R$ 60 mil"><span>Acima de R$ 60 mil</span></label>
+      <label class="choice"><input type="radio" name="faturamento_faixa" value="prefiro não dizer"><span>Prefiro não dizer</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="investimento" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-investimento">Quanto tu pretende investir nesse projeto?</h2>
+    <fieldset class="choices" id="field-investimento" aria-labelledby="t-investimento">
+      <label class="choice"><input type="radio" name="investimento_faixa" value="até R$ 1.000"><span>Até R$ 1.000</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 1.000 a 2.200"><span>R$ 1.000 a 2.200</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 2.200 a 3.500"><span>R$ 2.200 a 3.500</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 3.500 a 5.000"><span>R$ 3.500 a 5.000</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="acima de R$ 5.000"><span>Acima de R$ 5.000</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="ainda não sei"><span>Ainda não sei</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="prazo" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-prazo">Pra quando tu precisa disso?</h2>
+    <fieldset class="choices" id="field-prazo" aria-labelledby="t-prazo">
+      <label class="choice"><input type="radio" name="prazo" value="Preciso ainda em dezembro"><span>Ainda em dezembro</span></label>
+      <label class="choice"><input type="radio" name="prazo" value="Quero começar em janeiro"><span>Quero começar em janeiro</span></label>
+      <label class="choice"><input type="radio" name="prazo" value="Tenho uns 30 a 60 dias"><span>Tenho uns 30 a 60 dias</span></label>
+      <label class="choice"><input type="radio" name="prazo" value="Ainda não tenho prazo, quero entender o processo"><span>Sem prazo ainda, quero entender o processo</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="chegou" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-chegou">Como tu chegou até mim?</h2>
+    <fieldset class="choices" id="field-chegou" aria-labelledby="t-chegou">
+      <label class="choice"><input type="radio" name="chegou" value="Instagram (anúncio)"><span>Anúncio no Instagram</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Instagram (perfil)"><span>Meu perfil no Instagram</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Indicação"><span>Indicação</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Google"><span>Google</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Outro"><span>Outro lugar</span></label>
+    </fieldset>
+    <div class="field sub" id="bloco-outro" hidden><label class="lbl" for="chegou_outro">Onde?</label><input class="in" id="chegou_outro" name="chegou_outro" type="text" maxlength="80" enterkeyhint="next"></div>
+  </section>
+
+  <section class="step wide" data-step="pacotes" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt">Os pacotes de identidade</h2>
+    <p class="qh">A diferença entre eles é a profundidade, não o cuidado. O prazo começa a contar depois das tuas respostas e aprovações.</p>
     <div class="tabs" role="tablist" aria-label="Pacotes">
-      <button class="tab laranja on" type="button" data-tab="0" role="tab" aria-selected="true">Laranja</button>
-      <button class="tab limao" type="button" data-tab="1" role="tab" aria-selected="false">Limão</button>
-      <button class="tab lima" type="button" data-tab="2" role="tab" aria-selected="false">Lima</button>
+      <button class="tab laranja on" type="button" role="tab" aria-selected="true">Laranja</button>
+      <button class="tab limao" type="button" role="tab" aria-selected="false">Limão</button>
+      <button class="tab lima" type="button" role="tab" aria-selected="false">Lima</button>
     </div>
     <div class="pk-rail" id="pk-rail">
       <article class="pk laranja">
@@ -303,154 +395,34 @@ fbq('init','928613629805900');fbq('track','PageView');
           <li>animação da logo</li>
           <li>vídeo de apresentação da marca</li>
           <li>documento de arquétipo</li>
-          <li>um bônus que eu encaixo no que tu mais precisa: site de portfólio ou template de apresentação de vendas</li>
+          <li>um bônus sob medida: site de portfólio ou template de apresentação de vendas</li>
         </ul>
       </article>
     </div>
-    <p class="pay">À vista ou em até 10x sem juros.</p>
-    <div class="act">
-      <button class="btn" type="button" data-next>Quero aplicar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </div>
-  </section>
-
-  <section class="step" data-step="nome" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="nome">Agora me conta de ti. Como tu quer que eu te chame?</label></h2>
-    <p class="qh">Se já sabe o investimento, o próximo passo é me contar da tua marca.</p>
-    <div class="field"><input class="in" id="nome" name="nome" type="text" maxlength="120" autocomplete="given-name" enterkeyhint="next" placeholder="Teu nome"></div>
-  </section>
-
-  <section class="step" data-step="negocio" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="negocio">Prazer<span data-nome></span>! Qual o nome da marca ou do negócio?</label></h2>
-    <div class="field"><input class="in" id="negocio" name="negocio" type="text" maxlength="200" autocomplete="organization" enterkeyhint="next" placeholder="Nome da marca"></div>
-  </section>
-
-  <section class="step" data-step="vende" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="vende">O que tu faz, ou o que a marca vende?</label></h2>
-    <p class="qh dk">Shift + Enter pra quebrar linha.</p>
-    <div class="field"><textarea class="in" id="vende" name="vende" maxlength="700" enterkeyhint="next" placeholder="Escreve com tuas palavras"></textarea></div>
-  </section>
-
-  <section class="step" data-step="presenca" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="ig_marca">Qual o Instagram da marca?</label></h2>
-    <p class="qh" id="hint-ig">Se ainda não tiver, escreve: ainda não tem</p>
-    <div class="field"><input class="in" id="ig_marca" name="ig_marca" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="hint-ig" enterkeyhint="next" placeholder="@damarca"></div>
-    <div class="field"><label class="lbl" for="site">Site, se tiver</label><input class="in" id="site" name="site" type="text" maxlength="200" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="url" enterkeyhint="next" placeholder="opcional"></div>
-  </section>
-
-  <section class="step" data-step="momento" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt" id="t-momento">Em que estágio a marca está?</h2>
-    <fieldset class="choices" id="field-momento" aria-labelledby="t-momento">
-      <label class="choice"><input type="radio" name="momento" value="Estou começando do zero e quero nascer com um visual forte"><span>Estou começando do zero e quero nascer com um visual forte</span></label>
-      <label class="choice"><input type="radio" name="momento" value="Já atuo, mas a marca de hoje não passa o valor do que eu faço"><span>Já atuo, mas a marca de hoje não passa o valor do que eu faço</span></label>
-      <label class="choice"><input type="radio" name="momento" value="Já sou consolidado e quero subir o nível"><span>Já sou consolidado e quero subir o nível</span></label>
-      <label class="choice"><input type="radio" name="momento" value="Estou mudando de nicho ou de formato"><span>Estou mudando de nicho ou de formato</span></label>
-    </fieldset>
-  </section>
-
-  <section class="step" data-step="porque" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="porque">Por que agora?</label></h2>
-    <p class="qh" id="hint-porque">O que mudou, ou o que tu quer resolver neste começo de 2027.</p>
-    <div class="field"><textarea class="in" id="porque" name="porque" maxlength="500" aria-describedby="hint-porque" enterkeyhint="next" placeholder="Me conta"></textarea></div>
-  </section>
-
-  <section class="step" data-step="prazo" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt" id="t-prazo">Que prazo tu tem em mente?</h2>
-    <fieldset class="choices" id="field-prazo" aria-labelledby="t-prazo">
-      <label class="choice"><input type="radio" name="prazo" value="Preciso ainda em dezembro"><span>Preciso ainda em dezembro</span></label>
-      <label class="choice"><input type="radio" name="prazo" value="Quero começar em janeiro"><span>Quero começar em janeiro</span></label>
-      <label class="choice"><input type="radio" name="prazo" value="Tenho uns 30 a 60 dias"><span>Tenho uns 30 a 60 dias</span></label>
-      <label class="choice"><input type="radio" name="prazo" value="Ainda não tenho prazo, quero entender o processo"><span>Ainda não tenho prazo, quero entender o processo</span></label>
-    </fieldset>
-  </section>
-
-  <section class="step" data-step="pacote" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt" id="t-pacote">Qual pacote te interessa?</h2>
-    <fieldset class="choices" id="field-pacote" aria-labelledby="t-pacote">
-      <label class="choice" data-pk="laranja"><input type="radio" name="pacote_interesse" value="Laranja (R$ 2.200)"><span>Laranja <small class="hint">R$ 2.200</small></span></label>
-      <label class="choice" data-pk="limao"><input type="radio" name="pacote_interesse" value="Limão (R$ 3.400)"><span>Limão <small class="hint">R$ 3.400</small></span></label>
-      <label class="choice" data-pk="lima"><input type="radio" name="pacote_interesse" value="Lima (R$ 4.500)"><span>Lima <small class="hint">R$ 4.500</small></span></label>
-      <label class="choice"><input type="radio" name="pacote_interesse" value="Ainda não sei, quero uma indicação"><span>Ainda não sei, quero uma indicação</span></label>
-    </fieldset>
-  </section>
-
-  <section class="step" data-step="pagamento" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt" id="t-pagamento">Forma de pagamento preferida?</h2>
-    <fieldset class="choices" id="field-pagamento" aria-labelledby="t-pagamento">
-      <label class="choice"><input type="radio" name="pagamento_preferido" value="À vista"><span>À vista</span></label>
-      <label class="choice"><input type="radio" name="pagamento_preferido" value="Parcelado em até 10x"><span>Parcelado em até 10x</span></label>
-      <label class="choice"><input type="radio" name="pagamento_preferido" value="Ainda vou ver"><span>Ainda vou ver</span></label>
-    </fieldset>
-  </section>
-
-  <section class="step" data-step="contato" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt" id="t-contato">Por onde tu prefere que eu te chame?</h2>
-    <fieldset class="choices" id="field-contato" aria-labelledby="t-contato">
-      <label class="choice"><input type="radio" name="contato_preferido" value="Instagram"><span>Instagram</span></label>
-      <label class="choice"><input type="radio" name="contato_preferido" value="WhatsApp"><span>WhatsApp</span></label>
-      <label class="choice"><input type="radio" name="contato_preferido" value="Os dois"><span>Os dois</span></label>
-    </fieldset>
-    <div class="field sub" id="bloco-ig" hidden><label class="lbl" for="ig_contato">Teu usuário (@)</label><input class="in" id="ig_contato" name="ig_contato" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next" placeholder="@teuusuario"></div>
-    <div class="field sub" id="bloco-wa" hidden><label class="lbl" for="whatsapp">WhatsApp com DDD</label><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="(00) 00000-0000"></div>
-  </section>
-
-  <section class="step" data-step="chegou" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt" id="t-chegou">Como tu chegou aqui?</h2>
-    <fieldset class="choices" id="field-chegou" aria-labelledby="t-chegou">
-      <label class="choice"><input type="radio" name="chegou" value="Instagram (anúncio)"><span>Instagram (anúncio)</span></label>
-      <label class="choice"><input type="radio" name="chegou" value="Instagram (perfil)"><span>Instagram (perfil)</span></label>
-      <label class="choice"><input type="radio" name="chegou" value="Indicação"><span>Indicação</span></label>
-      <label class="choice"><input type="radio" name="chegou" value="Google"><span>Google</span></label>
-      <label class="choice"><input type="radio" name="chegou" value="Outro"><span>Outro</span></label>
-    </fieldset>
-    <div class="field sub" id="bloco-outro" hidden><label class="lbl" for="chegou_outro">Por onde?</label><input class="in" id="chegou_outro" name="chegou_outro" type="text" maxlength="80" enterkeyhint="next"></div>
-  </section>
-
-  <section class="step" data-step="cidade" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="cidade">De qual cidade e estado tu é?</label></h2>
-    <div class="field"><input class="in" id="cidade" name="cidade" type="text" maxlength="80" autocomplete="address-level2" enterkeyhint="next" placeholder="Cidade, UF"></div>
-  </section>
-
-  <section class="step" data-step="mais" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="mais">Tem mais alguma coisa que eu precise saber?</label></h2>
-    <p class="qh">Opcional. Pode pular.</p>
-    <div class="field"><textarea class="in" id="mais" name="mais" maxlength="400" enterkeyhint="next" placeholder="Se quiser, escreve aqui"></textarea></div>
-  </section>
-
-  <section class="step" data-step="final" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt">Última coisa<span data-nome></span>.</h2>
-    <div class="resumo" aria-hidden="true"><span class="laranja">Laranja R$ 2.200</span><span class="limao">Limão R$ 3.400</span><span class="lima">Lima R$ 4.500</span></div>
     <label class="check" id="check-ciente">
       <input id="ciente" name="ciente" type="checkbox">
       <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-      <span>Estou ciente dos valores. Li os três pacotes (à vista ou em até 10x sem juros) e quero seguir com a aplicação.</span>
+      <span>Estou ciente dos valores (à vista ou em até 10x sem juros) e quero seguir com a aplicação.</span>
     </label>
-    <p class="aviso" id="aviso" hidden role="alert"></p>
   </section>
 
-  <section class="step" data-step="ok" tabindex="-1" hidden>
+  <section class="step" data-step="fim-identidade" data-end tabindex="-1" hidden>
     <svg class="ok-mark" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><path d="M26 43l11 11 21-23"/></svg>
-    <h1 class="h1" id="sucesso-titulo">Aplicação recebida.</h1>
-    <p class="lead">Li o que tu mandou e te chamo no canal que tu escolheu, em horário comercial (segunda a sexta, das 8h às 21h).</p>
-    <p class="lead">Enquanto isso, se quiser ver mais do trabalho:</p>
+    <h1 class="h1">Recebi, obrigado<span data-nome></span>.</h1>
+    <p class="lead">O próximo passo é a nossa conversa. Escolhe o horário que funciona melhor pra ti.</p>
     <div class="act">
-      <a class="btn" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer">Ver o portfólio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <a class="btn big" id="agenda" href="https://calendar.app.google/JydUBZz7BUQ8qBLQ7" target="_blank" rel="noopener noreferrer">Escolher horário da nossa conversa <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
     </div>
   </section>
 
+  <section class="step" data-step="fim-contato" data-end tabindex="-1" hidden>
+    <svg class="ok-mark" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><path d="M26 43l11 11 21-23"/></svg>
+    <h1 class="h1">Recebi tuas respostas<span data-nome></span>.</h1>
+    <p class="lead">Em breve te chamo no WhatsApp pra falar do melhor caminho pro teu caso.</p>
+    <a class="folio" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer">Enquanto isso, dá uma olhada no portfólio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+  </section>
+
+  <p class="aviso" id="aviso" hidden role="alert"></p>
   <noscript><p class="small">Pra enviar a aplicação, libera o JavaScript do navegador.</p></noscript>
 </form>
 <p class="sr" id="status" role="status"></p>
