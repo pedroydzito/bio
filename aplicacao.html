@@ -1,301 +1,459 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aplicação pra identidade visual · Pedro Lima</title>
-  <meta name="description" content="Identidade visual da Lima_. Vê o que entra em cada pacote, os valores, e aplica pra conversar com o Pedro.">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#A3E10A">
-  <meta name="format-detection" content="telephone=no">
-  <link rel="icon" href="/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="canonical" href="https://bio.1pedrolima.com/aplicacao">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Aplicação pra identidade visual · Pedro Lima">
-  <meta property="og:description" content="Vê o que entra em cada pacote, os valores, e me conta da tua marca.">
-  <meta property="og:url" content="https://bio.1pedrolima.com/aplicacao">
-  <meta property="og:image" content="https://bio.1pedrolima.com/assets/og.png">
-  <meta property="og:locale" content="pt_BR">
-  <link rel="preload" href="/fonts/PlusJakartaSans-ExtraBold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="/fonts/PlusJakartaSans-Medium.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/aplicacao.css">
-  <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '928613629805900');
-    fbq('track', 'PageView');
-  </script>
-  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=928613629805900&ev=PageView&noscript=1"></noscript>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplicação pra identidade visual · Pedro Lima</title>
+<meta name="description" content="Identidade visual da Lima_. Vê o que entra em cada pacote, os valores, e aplica pra conversar com o Pedro.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<link rel="preload" href="/fonts/pjs-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/pjs-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/pjs-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://bio.1pedrolima.com/aplicacao">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aplicação pra identidade visual · Pedro Lima">
+<meta property="og:description" content="Vê o que entra em cada pacote, os valores, e me conta da tua marca.">
+<meta property="og:url" content="https://bio.1pedrolima.com/aplicacao">
+<meta property="og:image" content="https://bio.1pedrolima.com/assets/og.png">
+<meta property="og:locale" content="pt_BR">
+<style>
+:root{--ink:#060312;--white:#fff;--soft:#f5f5f7;--line:#e3e2e8;--muted:#55535f;--lima:#a3e10a;--lima-soft:#e6f7b8;--p-laranja:#ffcfa1;--p-limao:#a6e09b;--p-lima:#dcf4a8;--err:#c4320a;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
+@font-face{font-family:"PJS";src:url(/fonts/pjs-Medium.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"PJS";src:url(/fonts/pjs-Bold.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"PJS";src:url(/fonts/pjs-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);background:#fff radial-gradient(circle at 0 0,#dddce2 1.3px,transparent 1.4px) 60px 60px/30px 30px;font:500 16px/1.5 "PJS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+p,h1,h2,h3{margin:0}
+h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.12}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font-family:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* barra de progresso */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:linear-gradient(#fff 62%,rgba(255,255,255,0))}
+.back{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;padding:0;transition:transform .25s var(--spring),box-shadow .25s var(--ease),opacity .2s;position:relative;overflow:hidden}
+.back:disabled{opacity:0;pointer-events:none;transform:scale(.6)}
+.back svg{width:18px;height:18px}
+.track{flex:1;height:10px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.fill{height:100%;background:var(--lima);transform-origin:0 50%;transform:scaleX(0);transition:transform .7s var(--spring)}
+.pct{flex:0 0 auto;min-width:42px;text-align:right;font-weight:800;font-size:14px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pct.pop{animation:pop .4s var(--spring)}
+
+/* palco e etapas */
+.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:76px 20px 32px}
+.step{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:620px;margin:0 auto;outline:0}
+.step.wide{max-width:1060px}
+.step>*{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+.voltar .step>*{animation-name:drop}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-26px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+.who{display:flex;align-items:center;gap:12px;margin-bottom:22px;text-decoration:none}
+.who img{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);object-fit:cover;transition:transform .35s var(--spring)}
+.who b{display:block;font-weight:800;font-size:17px;letter-spacing:-.03em;line-height:1.15}
+.who small{display:block;font-size:14px;color:var(--muted)}
+.rule{display:block;width:72px;height:8px;border-radius:4px;background:var(--lima);margin:0 0 18px}
+.h1{font-size:clamp(34px,8.6vw,58px);max-width:11em}
+.h2{font-size:clamp(26px,6vw,40px);max-width:18ch}
+.lead{margin-top:16px;max-width:36rem;font-size:17px;color:#1e1b29}
+.lead+.lead{margin-top:10px}
+.small{font-size:14px;color:var(--muted);margin-top:10px;max-width:38rem}
+
+/* perguntas */
+.qn{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;letter-spacing:.01em;background:var(--lima);border:1.5px solid var(--ink);border-radius:99px;padding:3px 10px 3px 11px;margin-bottom:14px;align-self:flex-start}
+.qn svg{width:12px;height:12px}
+.qt{font-size:clamp(25px,5.6vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.14}
+.qt label{cursor:text}
+.qh{margin-top:8px;font-size:15px;color:var(--muted)}
+.field{margin-top:22px;display:grid;gap:8px}
+.field+.field{margin-top:16px}
+.lbl{font-weight:800;font-size:15px;letter-spacing:-.02em}
+.in{width:100%;appearance:none;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;font-weight:500;font-size:18px;line-height:1.4;font-family:inherit;color:var(--ink);background:#fff;transition:box-shadow .3s var(--ease),transform .3s var(--spring),background-color .2s}
+textarea.in{min-height:118px;resize:vertical}
+.in::placeholder{color:#8c8a96}
+.in:focus{outline:0;transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.in[aria-invalid="true"]{border-color:var(--err);box-shadow:4px 4px 0 var(--err)}
+.err{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:700;color:var(--err);animation:rise .35s var(--ease) both}
+.err::before{content:"!";flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--err);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;line-height:1}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+/* opções */
+.choices{display:grid;gap:10px;margin:22px 0 0;padding:0;border:0;min-width:0}
+.choice{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff;cursor:pointer;font-weight:600;font-size:16px;line-height:1.35;user-select:none;overflow:hidden;--rip:rgba(163,225,10,.5);transition:transform .25s var(--spring),box-shadow .25s var(--ease),background-color .18s}
+.choice input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.key{flex:0 0 auto;position:relative;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#fff;transition:background-color .2s,transform .35s var(--spring)}
+.key svg{position:absolute;width:15px;height:15px;opacity:0;transform:scale(.3) rotate(-20deg);transition:opacity .15s,transform .35s var(--spring)}
+.key svg path{stroke:var(--lima)}
+.choice.sel{background:var(--lima-soft);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.choice.sel .key{background:var(--ink);color:transparent;transform:rotate(-6deg)}
+.choice.sel .key svg{opacity:1;transform:none}
+.choice.pick{animation:blink .45s ease}
+@keyframes blink{0%,50%{background-color:var(--lima-soft)}25%,75%{background-color:#fff}}
+.choice:has(input:focus-visible){outline:3px solid var(--lima);outline-offset:3px}
+.choice[data-pk=laranja] .key{background:var(--p-laranja)}
+.choice[data-pk=limao] .key{background:var(--p-limao)}
+.choice[data-pk=lima] .key{background:var(--p-lima)}
+.sub{margin-top:14px;animation:rise .4s var(--ease) both}
+
+/* botões */
+.act{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;appearance:none;border:2px solid var(--ink);background:var(--lima);color:var(--ink);font-family:inherit;font-weight:800;font-size:17px;line-height:1;letter-spacing:-.02em;padding:16px 24px;border-radius:14px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);user-select:none;touch-action:manipulation;text-decoration:none;--rip:rgba(255,255,255,.7);transition:transform .25s var(--spring),box-shadow .25s var(--ease)}
+.btn svg{width:18px;height:18px;transition:transform .35s var(--spring)}
+.btn.big{font-size:19px;padding:19px 28px}
+.btn.ghost{background:#fff;--rip:rgba(163,225,10,.5)}
+.btn:disabled{cursor:progress;transform:none;box-shadow:0 0 0 var(--ink)}
+.btn:focus-visible,.back:focus-visible,.tab:focus-visible,.work:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hint{font-size:13px;color:var(--muted)}
+.hint b{font-weight:800;color:var(--ink)}
+.dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:currentColor;animation:bounce .9s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-5px);opacity:1}}
+
+/* ripple genérico */
+.btn::after,.choice::after,.tab::after,.back::after,.work::after,.check::after{content:"";position:absolute;left:var(--x,50%);top:var(--y,50%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--rip,rgba(163,225,10,.5));transform:scale(0);opacity:0;pointer-events:none}
+.rip::after{animation:rip .6s var(--ease)}
+@keyframes rip{from{transform:scale(0);opacity:1}to{transform:scale(42);opacity:0}}
+
+@media (hover:hover){
+  .btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+  .btn:hover svg{transform:translateX(4px)}
+  .back:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+  .back:hover svg{animation:nudge .5s var(--ease)}
+  .choice:hover:not(.sel){background:var(--soft);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+  .choice:hover .key{transform:rotate(-6deg) scale(1.08)}
+  .who:hover img{transform:rotate(-8deg) scale(1.06)}
+  .tab:hover:not(.on){transform:translateY(-2px)}
+  .work:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:7px 7px 0 var(--ink)}
+  .work:hover img{transform:scale(1.05)}
+  .pk:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink)}
+  .check:hover .box{transform:rotate(-6deg) scale(1.08)}
+}
+@keyframes nudge{50%{transform:translateX(-4px)}}
+.btn:active:not(:disabled){transform:translate(2px,2px) scale(.97);box-shadow:1px 1px 0 var(--ink);transition-duration:.08s}
+.choice:active{transform:scale(.98);box-shadow:0 0 0 var(--ink);transition-duration:.08s}
+.back:active,.tab:active{transform:scale(.92);transition-duration:.08s}
+.work:active,.pk:active{transform:scale(.98);box-shadow:1px 1px 0 var(--ink);transition-duration:.08s}
+
+/* trabalhos */
+.works{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:22px -20px 0;padding:4px 20px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.works::-webkit-scrollbar,.pk-rail::-webkit-scrollbar{display:none}
+.work{position:relative;flex:0 0 min(64vw,230px);scroll-snap-align:start;display:block;overflow:hidden;background:#fff;border:2px solid var(--ink);border-radius:16px;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .3s var(--spring),box-shadow .3s var(--ease)}
+.work figure{margin:0;overflow:hidden;border-bottom:2px solid var(--ink);background:var(--soft);aspect-ratio:480/268}
+.work img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.work span{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:800;font-size:14px;letter-spacing:-.02em}
+.work.all{display:flex;flex-direction:column;justify-content:space-between;padding:14px;background:var(--lima)}
+.work.all b{font-size:20px;letter-spacing:-.035em;line-height:1.1}
+.work.all svg{width:34px;height:34px;align-self:flex-end}
+.swipe{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:2px}
+.swipe svg{width:16px;height:16px;animation:slide 1.6s var(--ease) infinite}
+@keyframes slide{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+/* pacotes */
+.tabs{display:flex;gap:8px;margin-top:20px}
+.tab{position:relative;overflow:hidden;flex:1;padding:10px 6px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:800;font-size:14px;letter-spacing:-.02em;cursor:pointer;transition:transform .25s var(--spring),box-shadow .25s var(--ease),background-color .2s}
+.tab.on{background:var(--c);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.pk-rail{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:14px -20px 0;padding:4px 20px 14px;scrollbar-width:none}
+.pk{flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px 18px 20px;box-shadow:4px 4px 0 var(--ink);transition:transform .3s var(--spring),box-shadow .3s var(--ease)}
+.pk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pk-name{font-size:15px;font-weight:800;letter-spacing:-.02em;background:var(--c);border:1.5px solid var(--ink);border-radius:99px;padding:4px 12px}
+.days{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.price{font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:16px}
+.parc{margin-top:6px;font-size:14px;font-weight:700;color:var(--muted)}
+.pk ul{list-style:none;margin:16px 0 0;padding:16px 0 0;border-top:1.5px dashed var(--line);display:grid;gap:8px}
+.pk li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.38}
+.pk li::before{content:"";flex:0 0 auto;width:10px;height:10px;margin-top:5px;border-radius:3px;background:var(--c);border:1.5px solid var(--ink)}
+.laranja{--c:var(--p-laranja)}.limao{--c:var(--p-limao)}.lima{--c:var(--p-lima)}
+.pay{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-weight:700;font-size:15px}
+.pay::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lima);border:1.5px solid var(--ink)}
+
+/* aceite */
+.check{position:relative;overflow:hidden;display:flex;gap:14px;align-items:flex-start;margin-top:22px;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer;font-weight:600;line-height:1.4;user-select:none;transition:background-color .2s,box-shadow .25s var(--ease),transform .25s var(--spring)}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:0 0 auto;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;transition:background-color .2s,transform .35s var(--spring)}
+.box svg{width:16px;height:16px}
+.box path{stroke:var(--lima);stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s var(--ease) .05s}
+.check.on{background:var(--lima-soft);box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
+.check.on .box{background:var(--ink);transform:rotate(-6deg)}
+.check.on .box path{stroke-dashoffset:0}
+.check:has(input:focus-visible){outline:3px solid var(--lima);outline-offset:3px}
+.resumo{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.resumo span{font-size:13px;font-weight:800;border:1.5px solid var(--ink);border-radius:99px;padding:4px 10px;background:var(--c)}
+.aviso{margin-top:16px;padding:12px 14px;border:2px solid var(--err);border-radius:12px;color:var(--err);font-weight:700;background:#fff}
+
+/* sucesso */
+.ok-mark{width:84px;height:84px;margin-bottom:22px;animation:pop .6s var(--spring) .1s both}
+.ok-mark circle{fill:var(--lima);stroke:var(--ink);stroke-width:3}
+.ok-mark path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:draw .5s var(--ease) .45s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;left:50%;top:38%;width:10px;height:14px;border:1.5px solid var(--ink);border-radius:3px;background:var(--c);opacity:0;animation:boom 1.3s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes boom{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+
+@media (hover:none),(pointer:coarse){.dk{display:none}}
+@media (min-width:720px){
+  .app{padding:96px 32px 40px}
+  .bar{padding:16px 28px}
+  .works{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:24px 0 0;padding:4px 0 14px}
+  .work{flex:none}
+  .swipe{display:none}
+}
+@media (min-width:900px){
+  .tabs{display:none}
+  .pk-rail{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:22px 0 0;padding:4px 0 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];f.__fbload=function(){if(t)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','928613629805900');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=928613629805900&ev=PageView&noscript=1"></noscript>
 </head>
-<body class="aplicacao dots">
-  <main class="shell">
-    <a class="top" href="https://www.instagram.com/1pedrollima/" target="_blank" rel="noopener noreferrer">
-      <img class="avatar" src="/assets/avatar.jpg" alt="" width="56" height="56">
-      <span>
-        <span class="who-name">Pedro Lima</span>
-        <span class="who-handle">@1pedrollima</span>
-      </span>
+<body>
+<div class="bar" id="bar">
+  <button class="back" id="back" type="button" aria-label="Voltar" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="track" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+  <span class="pct" id="pct" aria-hidden="true">0%</span>
+</div>
+
+<form class="app" id="form" method="post" action="/aplicacao" novalidate>
+
+  <section class="step" data-step="intro" tabindex="-1">
+    <a class="who" href="https://www.instagram.com/1pedrollima/" target="_blank" rel="noopener noreferrer">
+      <img src="/assets/avatar-112.webp" alt="" width="52" height="52" fetchpriority="high">
+      <span><b>Pedro Lima</b><small>@1pedrollima</small></span>
     </a>
-
-    <div id="fluxo">
-      <header class="hero">
-        <span class="rule" aria-hidden="true"></span>
-        <h1>Aplicação pra identidade visual</h1>
-        <div class="texto">
-          <p>Não adianta ter o melhor produto se a marca não acompanha. Eu faço identidade visual pra tua marca nascer (ou nascer de novo) com cara de quem sabe o que está fazendo.</p>
-          <p>Antes da gente conversar, eu preciso entender o teu momento e tu precisa ver o que entra em cada pacote, e quanto custa. Assim ninguém perde tempo.</p>
-        </div>
-      </header>
-
-      <section class="secao" aria-labelledby="titulo-trabalhos">
-        <h2 id="titulo-trabalhos">Alguns trabalhos</h2>
-        <p class="texto">Conexión, Vex, Taís, Luna Sheeny, Martin Dahmer, Róger Nobles, Power Mentoria, Instituto Elpo, Vitor dos Santos.</p>
-        <div class="faixa">
-          <a class="prova-card" href="https://brand.1pedrolima.com/conexion-idiomas" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/conexion.webp" alt="Identidade visual de Conexión" width="480" height="268">
-            <span>Conexión</span>
-          </a>
-          <a class="prova-card" href="https://brand.1pedrolima.com/vex" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/vex.webp" alt="Identidade visual de Vex" width="480" height="268" loading="lazy">
-            <span>Vex</span>
-          </a>
-          <a class="prova-card" href="https://brand.1pedrolima.com/tais-veiga" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/tais.webp" alt="Identidade visual de Taís" width="480" height="268" loading="lazy">
-            <span>Taís</span>
-          </a>
-          <a class="prova-card" href="https://brand.1pedrolima.com/luna-sheeny" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/luna.webp" alt="Identidade visual de Luna Sheeny" width="480" height="268" loading="lazy">
-            <span>Luna Sheeny</span>
-          </a>
-          <a class="prova-card" href="https://brand.1pedrolima.com/martin-dahmer" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/martin.webp" alt="Identidade visual de Martin Dahmer" width="480" height="268" loading="lazy">
-            <span>Martin Dahmer</span>
-          </a>
-          <a class="prova-card" href="https://brand.1pedrolima.com/roger-nobles" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/roger.webp" alt="Identidade visual de Róger Nobles" width="480" height="268" loading="lazy">
-            <span>Róger Nobles</span>
-          </a>
-          <a class="prova-card" href="https://brand.1pedrolima.com/priscila-elpo" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/trabalhos/elpo.webp" alt="Identidade visual do Instituto Elpo" width="480" height="268" loading="lazy">
-            <span>Instituto Elpo</span>
-          </a>
-        </div>
-        <a class="link-btn portfolio-link" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer">
-          <span class="link-label">Ver portfólio completo</span>
-        </a>
-        <p class="nota">Se fizer sentido pros dois, a conversa acontece entre terça 08/12 e sexta 11/12. Se tu já estiver decidido, a gente resolve na conversa, sem precisar marcar call.</p>
-      </section>
-
-      <section class="secao" id="pacotes" aria-labelledby="titulo-pacotes">
-        <h2 id="titulo-pacotes">O que entra, e quanto custa</h2>
-        <div class="texto">
-          <p>São três pacotes. O que muda é a profundidade, não o cuidado. Escolhe o que faz sentido pro teu momento. O prazo conta a partir das tuas respostas e aprovações.</p>
-        </div>
-        <div class="pacotes">
-          <article class="pacote">
-            <header>
-              <h3>Laranja</h3>
-              <p class="dias">7 dias corridos</p>
-            </header>
-            <p class="preco">R$&nbsp;2.200</p>
-            <p class="vezes">ou 10x de R$&nbsp;220</p>
-            <ul>
-              <li>diagnóstico estratégico profundo</li>
-              <li>logotipo + variações</li>
-              <li>tipografia</li>
-              <li>paleta de cores</li>
-            </ul>
-          </article>
-          <article class="pacote">
-            <header>
-              <h3>Limão</h3>
-              <p class="dias">15 dias corridos</p>
-            </header>
-            <p class="preco">R$&nbsp;3.400</p>
-            <p class="vezes">ou 10x de R$&nbsp;340</p>
-            <ul>
-              <li>tudo do Laranja</li>
-              <li>aplicação em materiais impressos</li>
-              <li>apresentação da marca em situações reais</li>
-              <li>manual da marca completo</li>
-            </ul>
-          </article>
-          <article class="pacote">
-            <header>
-              <h3>Lima</h3>
-              <p class="dias">30 dias corridos</p>
-            </header>
-            <p class="preco">R$&nbsp;4.500</p>
-            <p class="vezes">ou 10x de R$&nbsp;450</p>
-            <ul>
-              <li>tudo do Limão</li>
-              <li>animação da logo</li>
-              <li>vídeo de apresentação da marca</li>
-              <li>documento de arquétipo</li>
-              <li>um bônus que eu encaixo no que tu mais precisa: site de portfólio ou template de apresentação de vendas</li>
-            </ul>
-          </article>
-        </div>
-        <p class="pagamento">À vista ou em até 10x sem juros.</p>
-        <p class="ponte">Se tu está lendo isso, já sabe o investimento. O próximo passo é me contar da tua marca, pra eu ver se faz sentido a gente trabalhar juntos.</p>
-      </section>
-
-      <section class="secao" id="formulario" aria-labelledby="titulo-form">
-        <h2 id="titulo-form">Tua marca</h2>
-        <form id="form" method="post" action="/aplicacao" novalidate>
-          <div class="form-card">
-            <p class="intro-form">O site e a última resposta podem ficar em branco.</p>
-
-            <div class="field">
-              <label for="nome">Seu nome</label>
-              <input id="nome" name="nome" type="text" maxlength="120" autocomplete="name" placeholder="Como tu quer que eu te chame" required>
-            </div>
-
-            <div class="field">
-              <label for="negocio">Nome da marca ou do negócio</label>
-              <input id="negocio" name="negocio" type="text" maxlength="200" autocomplete="organization" required>
-            </div>
-
-            <div class="field">
-              <label for="vende">O que tu faz, ou o que a marca vende</label>
-              <textarea id="vende" name="vende" maxlength="700" required></textarea>
-            </div>
-
-            <div class="field">
-              <label for="ig_marca">Instagram da marca</label>
-              <p class="hint" id="hint-ig">Se ainda não tiver, escreve: ainda não tem</p>
-              <input id="ig_marca" name="ig_marca" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="hint-ig" required>
-            </div>
-
-            <div class="field">
-              <label for="site">Site, se tiver</label>
-              <input id="site" name="site" type="text" maxlength="200" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="url">
-            </div>
-
-            <fieldset class="field" id="field-momento">
-              <legend>Em que estágio a marca está</legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="momento" value="Estou começando do zero e quero nascer com um visual forte" required><span>Estou começando do zero e quero nascer com um visual forte</span></label>
-                <label class="choice"><input type="radio" name="momento" value="Já atuo, mas a marca de hoje não passa o valor do que eu faço"><span>Já atuo, mas a marca de hoje não passa o valor do que eu faço</span></label>
-                <label class="choice"><input type="radio" name="momento" value="Já sou consolidado e quero subir o nível"><span>Já sou consolidado e quero subir o nível</span></label>
-                <label class="choice"><input type="radio" name="momento" value="Estou mudando de nicho ou de formato"><span>Estou mudando de nicho ou de formato</span></label>
-              </div>
-            </fieldset>
-
-            <div class="field">
-              <label for="porque">Por que agora</label>
-              <p class="hint" id="hint-porque">O que mudou, ou o que tu quer resolver neste começo de 2027</p>
-              <textarea id="porque" name="porque" maxlength="500" aria-describedby="hint-porque" required></textarea>
-            </div>
-
-            <fieldset class="field" id="field-prazo">
-              <legend>Prazo que tu tem em mente</legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="prazo" value="Preciso ainda em dezembro" required><span>Preciso ainda em dezembro</span></label>
-                <label class="choice"><input type="radio" name="prazo" value="Quero começar em janeiro"><span>Quero começar em janeiro</span></label>
-                <label class="choice"><input type="radio" name="prazo" value="Tenho uns 30 a 60 dias"><span>Tenho uns 30 a 60 dias</span></label>
-                <label class="choice"><input type="radio" name="prazo" value="Ainda não tenho prazo, quero entender o processo"><span>Ainda não tenho prazo, quero entender o processo</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="field" id="field-pacote">
-              <legend>Qual pacote te interessa</legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="pacote_interesse" value="Laranja (R$ 2.200)" required><span>Laranja (R$ 2.200)</span></label>
-                <label class="choice"><input type="radio" name="pacote_interesse" value="Limão (R$ 3.400)"><span>Limão (R$ 3.400)</span></label>
-                <label class="choice"><input type="radio" name="pacote_interesse" value="Lima (R$ 4.500)"><span>Lima (R$ 4.500)</span></label>
-                <label class="choice"><input type="radio" name="pacote_interesse" value="Ainda não sei, quero uma indicação"><span>Ainda não sei, quero uma indicação</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="field" id="field-pagamento">
-              <legend>Forma de pagamento preferida</legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="pagamento_preferido" value="À vista" required><span>À vista</span></label>
-                <label class="choice"><input type="radio" name="pagamento_preferido" value="Parcelado em até 10x"><span>Parcelado em até 10x</span></label>
-                <label class="choice"><input type="radio" name="pagamento_preferido" value="Ainda vou ver"><span>Ainda vou ver</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="field" id="field-contato">
-              <legend>Como tu prefere que eu te chame</legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="contato_preferido" value="Instagram" required><span>Instagram</span></label>
-                <label class="choice"><input type="radio" name="contato_preferido" value="WhatsApp"><span>WhatsApp</span></label>
-                <label class="choice"><input type="radio" name="contato_preferido" value="Os dois"><span>Os dois</span></label>
-              </div>
-              <div class="field" id="bloco-ig" hidden>
-                <label for="ig_contato">Teu usuário (@)</label>
-                <input id="ig_contato" name="ig_contato" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username">
-              </div>
-              <div class="field" id="bloco-wa" hidden>
-                <label for="whatsapp">Número com DDD</label>
-                <input id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel">
-              </div>
-            </fieldset>
-
-            <fieldset class="field" id="field-chegou">
-              <legend>Como tu chegou aqui</legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="chegou" value="Instagram (anúncio)" required><span>Instagram (anúncio)</span></label>
-                <label class="choice"><input type="radio" name="chegou" value="Instagram (perfil)"><span>Instagram (perfil)</span></label>
-                <label class="choice"><input type="radio" name="chegou" value="Indicação"><span>Indicação</span></label>
-                <label class="choice"><input type="radio" name="chegou" value="Google"><span>Google</span></label>
-                <label class="choice"><input type="radio" name="chegou" value="Outro"><span>Outro</span></label>
-              </div>
-              <div class="field" id="bloco-outro" hidden>
-                <label for="chegou_outro">Por onde</label>
-                <input id="chegou_outro" name="chegou_outro" type="text" maxlength="80">
-              </div>
-            </fieldset>
-
-            <div class="field">
-              <label for="cidade">Cidade e estado</label>
-              <input id="cidade" name="cidade" type="text" maxlength="80" autocomplete="address-level2" required>
-            </div>
-
-            <div class="field">
-              <label for="mais">Tem mais alguma coisa que eu precise saber?</label>
-              <textarea id="mais" name="mais" maxlength="400"></textarea>
-            </div>
-
-            <label class="check">
-              <input id="ciente" name="ciente" type="checkbox">
-              <span>Estou ciente dos valores. Li os três pacotes e os valores (Laranja R$ 2.200, Limão R$ 3.400, Lima R$ 4.500, à vista ou em até 10x sem juros) e quero seguir com a aplicação.</span>
-            </label>
-
-            <p class="aviso" id="aviso" hidden role="alert"></p>
-            <button class="enviar" id="enviar" type="submit">Enviar aplicação</button>
-          </div>
-        </form>
-      </section>
+    <span class="rule" aria-hidden="true"></span>
+    <h1 class="h1">Aplicação pra identidade visual</h1>
+    <p class="lead">Não adianta ter o melhor produto se a marca não acompanha. Eu faço identidade visual pra tua marca nascer (ou nascer de novo) com cara de quem sabe o que está fazendo.</p>
+    <p class="lead">Antes da gente conversar, eu preciso entender o teu momento e tu precisa ver o que entra em cada pacote, e quanto custa. Assim ninguém perde tempo.</p>
+    <div class="act">
+      <button class="btn big" type="button" data-next>Começar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <span class="hint">leva uns 3 minutos</span>
     </div>
+  </section>
 
-    <section class="sucesso" id="sucesso" hidden>
-      <span class="rule" aria-hidden="true"></span>
-      <h1 id="sucesso-titulo" tabindex="-1">Aplicação recebida.</h1>
-      <p>Li o que tu mandou e te chamo no canal que tu escolheu, em horário comercial (segunda a sexta, das 8h às 21h).</p>
-      <p>Se fizer sentido, a gente ou já fecha, ou marca uma conversa rápida entre terça 08/12 e sexta 11/12.</p>
-      <p>Enquanto isso, se quiser ver mais do trabalho:</p>
-      <a class="link-btn" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer">
-        <span class="link-label">Ver o portfólio</span>
-      </a>
-    </section>
+  <section class="step wide" data-step="trabalhos" tabindex="-1" hidden>
+    <h2 class="h2">Alguns trabalhos</h2>
+    <p class="small">Conexión, Vex, Taís, Luna Sheeny, Martin Dahmer, Róger Nobles, Power Mentoria, Instituto Elpo, Vitor dos Santos.</p>
+    <div class="works">
+      <a class="work" href="https://brand.1pedrolima.com/conexion-idiomas" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/conexion.webp" alt="Identidade visual de Conexión" width="480" height="268" loading="lazy" decoding="async"></figure><span>Conexión</span></a>
+      <a class="work" href="https://brand.1pedrolima.com/vex" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/vex.webp" alt="Identidade visual de Vex" width="480" height="268" loading="lazy" decoding="async"></figure><span>Vex</span></a>
+      <a class="work" href="https://brand.1pedrolima.com/tais-veiga" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/tais.webp" alt="Identidade visual de Taís" width="480" height="268" loading="lazy" decoding="async"></figure><span>Taís</span></a>
+      <a class="work" href="https://brand.1pedrolima.com/luna-sheeny" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/luna.webp" alt="Identidade visual de Luna Sheeny" width="480" height="268" loading="lazy" decoding="async"></figure><span>Luna Sheeny</span></a>
+      <a class="work" href="https://brand.1pedrolima.com/martin-dahmer" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/martin.webp" alt="Identidade visual de Martin Dahmer" width="480" height="268" loading="lazy" decoding="async"></figure><span>Martin Dahmer</span></a>
+      <a class="work" href="https://brand.1pedrolima.com/roger-nobles" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/roger.webp" alt="Identidade visual de Róger Nobles" width="480" height="268" loading="lazy" decoding="async"></figure><span>Róger Nobles</span></a>
+      <a class="work" href="https://brand.1pedrolima.com/priscila-elpo" target="_blank" rel="noopener noreferrer"><figure><img src="/assets/trabalhos/elpo.webp" alt="Identidade visual do Instituto Elpo" width="480" height="268" loading="lazy" decoding="async"></figure><span>Instituto Elpo</span></a>
+      <a class="work all" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer"><b>Ver portfólio completo</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    </div>
+    <p class="swipe" aria-hidden="true">arrasta pro lado <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+    <div class="act">
+      <button class="btn" type="button" data-next>Ver pacotes e valores <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
 
-    <p class="sr" id="status" role="status"></p>
-    <p class="links-foot">© Pedro Lima</p>
-    <noscript>
-      <p class="nota">Pra enviar a aplicação, libera o JavaScript do navegador.</p>
-    </noscript>
-  </main>
-  <script src="/aplicacao.js"></script>
+  <section class="step wide" data-step="pacotes" tabindex="-1" hidden>
+    <h2 class="h2">O que entra, e quanto custa</h2>
+    <p class="small">São três pacotes. O que muda é a profundidade, não o cuidado. O prazo conta a partir das tuas respostas e aprovações.</p>
+    <div class="tabs" role="tablist" aria-label="Pacotes">
+      <button class="tab laranja on" type="button" data-tab="0" role="tab" aria-selected="true">Laranja</button>
+      <button class="tab limao" type="button" data-tab="1" role="tab" aria-selected="false">Limão</button>
+      <button class="tab lima" type="button" data-tab="2" role="tab" aria-selected="false">Lima</button>
+    </div>
+    <div class="pk-rail" id="pk-rail">
+      <article class="pk laranja">
+        <div class="pk-top"><h3 class="pk-name">Laranja</h3><span class="days">7 dias corridos</span></div>
+        <p class="price">R$&nbsp;2.200</p>
+        <p class="parc">ou 10x de R$&nbsp;220</p>
+        <ul>
+          <li>diagnóstico estratégico profundo</li>
+          <li>logotipo + variações</li>
+          <li>tipografia</li>
+          <li>paleta de cores</li>
+        </ul>
+      </article>
+      <article class="pk limao">
+        <div class="pk-top"><h3 class="pk-name">Limão</h3><span class="days">15 dias corridos</span></div>
+        <p class="price">R$&nbsp;3.400</p>
+        <p class="parc">ou 10x de R$&nbsp;340</p>
+        <ul>
+          <li>tudo do Laranja</li>
+          <li>aplicação em materiais impressos</li>
+          <li>apresentação da marca em situações reais</li>
+          <li>manual da marca completo</li>
+        </ul>
+      </article>
+      <article class="pk lima">
+        <div class="pk-top"><h3 class="pk-name">Lima</h3><span class="days">30 dias corridos</span></div>
+        <p class="price">R$&nbsp;4.500</p>
+        <p class="parc">ou 10x de R$&nbsp;450</p>
+        <ul>
+          <li>tudo do Limão</li>
+          <li>animação da logo</li>
+          <li>vídeo de apresentação da marca</li>
+          <li>documento de arquétipo</li>
+          <li>um bônus que eu encaixo no que tu mais precisa: site de portfólio ou template de apresentação de vendas</li>
+        </ul>
+      </article>
+    </div>
+    <p class="pay">À vista ou em até 10x sem juros.</p>
+    <div class="act">
+      <button class="btn" type="button" data-next>Quero aplicar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+
+  <section class="step" data-step="nome" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="nome">Agora me conta de ti. Como tu quer que eu te chame?</label></h2>
+    <p class="qh">Se já sabe o investimento, o próximo passo é me contar da tua marca.</p>
+    <div class="field"><input class="in" id="nome" name="nome" type="text" maxlength="120" autocomplete="given-name" enterkeyhint="next" placeholder="Teu nome"></div>
+  </section>
+
+  <section class="step" data-step="negocio" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="negocio">Prazer<span data-nome></span>! Qual o nome da marca ou do negócio?</label></h2>
+    <div class="field"><input class="in" id="negocio" name="negocio" type="text" maxlength="200" autocomplete="organization" enterkeyhint="next" placeholder="Nome da marca"></div>
+  </section>
+
+  <section class="step" data-step="vende" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="vende">O que tu faz, ou o que a marca vende?</label></h2>
+    <p class="qh dk">Shift + Enter pra quebrar linha.</p>
+    <div class="field"><textarea class="in" id="vende" name="vende" maxlength="700" enterkeyhint="next" placeholder="Escreve com tuas palavras"></textarea></div>
+  </section>
+
+  <section class="step" data-step="presenca" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="ig_marca">Qual o Instagram da marca?</label></h2>
+    <p class="qh" id="hint-ig">Se ainda não tiver, escreve: ainda não tem</p>
+    <div class="field"><input class="in" id="ig_marca" name="ig_marca" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="hint-ig" enterkeyhint="next" placeholder="@damarca"></div>
+    <div class="field"><label class="lbl" for="site">Site, se tiver</label><input class="in" id="site" name="site" type="text" maxlength="200" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="url" enterkeyhint="next" placeholder="opcional"></div>
+  </section>
+
+  <section class="step" data-step="momento" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-momento">Em que estágio a marca está?</h2>
+    <fieldset class="choices" id="field-momento" aria-labelledby="t-momento">
+      <label class="choice"><input type="radio" name="momento" value="Estou começando do zero e quero nascer com um visual forte"><span>Estou começando do zero e quero nascer com um visual forte</span></label>
+      <label class="choice"><input type="radio" name="momento" value="Já atuo, mas a marca de hoje não passa o valor do que eu faço"><span>Já atuo, mas a marca de hoje não passa o valor do que eu faço</span></label>
+      <label class="choice"><input type="radio" name="momento" value="Já sou consolidado e quero subir o nível"><span>Já sou consolidado e quero subir o nível</span></label>
+      <label class="choice"><input type="radio" name="momento" value="Estou mudando de nicho ou de formato"><span>Estou mudando de nicho ou de formato</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="porque" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="porque">Por que agora?</label></h2>
+    <p class="qh" id="hint-porque">O que mudou, ou o que tu quer resolver neste começo de 2027.</p>
+    <div class="field"><textarea class="in" id="porque" name="porque" maxlength="500" aria-describedby="hint-porque" enterkeyhint="next" placeholder="Me conta"></textarea></div>
+  </section>
+
+  <section class="step" data-step="prazo" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-prazo">Que prazo tu tem em mente?</h2>
+    <fieldset class="choices" id="field-prazo" aria-labelledby="t-prazo">
+      <label class="choice"><input type="radio" name="prazo" value="Preciso ainda em dezembro"><span>Preciso ainda em dezembro</span></label>
+      <label class="choice"><input type="radio" name="prazo" value="Quero começar em janeiro"><span>Quero começar em janeiro</span></label>
+      <label class="choice"><input type="radio" name="prazo" value="Tenho uns 30 a 60 dias"><span>Tenho uns 30 a 60 dias</span></label>
+      <label class="choice"><input type="radio" name="prazo" value="Ainda não tenho prazo, quero entender o processo"><span>Ainda não tenho prazo, quero entender o processo</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="pacote" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-pacote">Qual pacote te interessa?</h2>
+    <fieldset class="choices" id="field-pacote" aria-labelledby="t-pacote">
+      <label class="choice" data-pk="laranja"><input type="radio" name="pacote_interesse" value="Laranja (R$ 2.200)"><span>Laranja <small class="hint">R$ 2.200</small></span></label>
+      <label class="choice" data-pk="limao"><input type="radio" name="pacote_interesse" value="Limão (R$ 3.400)"><span>Limão <small class="hint">R$ 3.400</small></span></label>
+      <label class="choice" data-pk="lima"><input type="radio" name="pacote_interesse" value="Lima (R$ 4.500)"><span>Lima <small class="hint">R$ 4.500</small></span></label>
+      <label class="choice"><input type="radio" name="pacote_interesse" value="Ainda não sei, quero uma indicação"><span>Ainda não sei, quero uma indicação</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="pagamento" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-pagamento">Forma de pagamento preferida?</h2>
+    <fieldset class="choices" id="field-pagamento" aria-labelledby="t-pagamento">
+      <label class="choice"><input type="radio" name="pagamento_preferido" value="À vista"><span>À vista</span></label>
+      <label class="choice"><input type="radio" name="pagamento_preferido" value="Parcelado em até 10x"><span>Parcelado em até 10x</span></label>
+      <label class="choice"><input type="radio" name="pagamento_preferido" value="Ainda vou ver"><span>Ainda vou ver</span></label>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="contato" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-contato">Por onde tu prefere que eu te chame?</h2>
+    <fieldset class="choices" id="field-contato" aria-labelledby="t-contato">
+      <label class="choice"><input type="radio" name="contato_preferido" value="Instagram"><span>Instagram</span></label>
+      <label class="choice"><input type="radio" name="contato_preferido" value="WhatsApp"><span>WhatsApp</span></label>
+      <label class="choice"><input type="radio" name="contato_preferido" value="Os dois"><span>Os dois</span></label>
+    </fieldset>
+    <div class="field sub" id="bloco-ig" hidden><label class="lbl" for="ig_contato">Teu usuário (@)</label><input class="in" id="ig_contato" name="ig_contato" type="text" maxlength="80" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" enterkeyhint="next" placeholder="@teuusuario"></div>
+    <div class="field sub" id="bloco-wa" hidden><label class="lbl" for="whatsapp">WhatsApp com DDD</label><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="(00) 00000-0000"></div>
+  </section>
+
+  <section class="step" data-step="chegou" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt" id="t-chegou">Como tu chegou aqui?</h2>
+    <fieldset class="choices" id="field-chegou" aria-labelledby="t-chegou">
+      <label class="choice"><input type="radio" name="chegou" value="Instagram (anúncio)"><span>Instagram (anúncio)</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Instagram (perfil)"><span>Instagram (perfil)</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Indicação"><span>Indicação</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Google"><span>Google</span></label>
+      <label class="choice"><input type="radio" name="chegou" value="Outro"><span>Outro</span></label>
+    </fieldset>
+    <div class="field sub" id="bloco-outro" hidden><label class="lbl" for="chegou_outro">Por onde?</label><input class="in" id="chegou_outro" name="chegou_outro" type="text" maxlength="80" enterkeyhint="next"></div>
+  </section>
+
+  <section class="step" data-step="cidade" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="cidade">De qual cidade e estado tu é?</label></h2>
+    <div class="field"><input class="in" id="cidade" name="cidade" type="text" maxlength="80" autocomplete="address-level2" enterkeyhint="next" placeholder="Cidade, UF"></div>
+  </section>
+
+  <section class="step" data-step="mais" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="mais">Tem mais alguma coisa que eu precise saber?</label></h2>
+    <p class="qh">Opcional. Pode pular.</p>
+    <div class="field"><textarea class="in" id="mais" name="mais" maxlength="400" enterkeyhint="next" placeholder="Se quiser, escreve aqui"></textarea></div>
+  </section>
+
+  <section class="step" data-step="final" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt">Última coisa<span data-nome></span>.</h2>
+    <div class="resumo" aria-hidden="true"><span class="laranja">Laranja R$ 2.200</span><span class="limao">Limão R$ 3.400</span><span class="lima">Lima R$ 4.500</span></div>
+    <label class="check" id="check-ciente">
+      <input id="ciente" name="ciente" type="checkbox">
+      <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span>Estou ciente dos valores. Li os três pacotes (à vista ou em até 10x sem juros) e quero seguir com a aplicação.</span>
+    </label>
+    <p class="aviso" id="aviso" hidden role="alert"></p>
+  </section>
+
+  <section class="step" data-step="ok" tabindex="-1" hidden>
+    <svg class="ok-mark" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39"/><path d="M26 43l11 11 21-23"/></svg>
+    <h1 class="h1" id="sucesso-titulo">Aplicação recebida.</h1>
+    <p class="lead">Li o que tu mandou e te chamo no canal que tu escolheu, em horário comercial (segunda a sexta, das 8h às 21h).</p>
+    <p class="lead">Enquanto isso, se quiser ver mais do trabalho:</p>
+    <div class="act">
+      <a class="btn" href="https://brand.1pedrolima.com" target="_blank" rel="noopener noreferrer">Ver o portfólio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    </div>
+  </section>
+
+  <noscript><p class="small">Pra enviar a aplicação, libera o JavaScript do navegador.</p></noscript>
+</form>
+<p class="sr" id="status" role="status"></p>
+<script src="/aplicacao.js" defer></script>
 </body>
 </html>
