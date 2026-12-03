@@ -298,7 +298,10 @@
 
   var prevPhone = "";
   function maskPhone(el, how) {
-    var digits = el.value.replace(/\D/g, "").slice(0, 15);
+    var digits = el.value.replace(/\D/g, "");
+    /* digitou o 55 por cima do +55 que já estava: não vira DDD 55 (um DDD 55 de verdade dá no máximo 13 dígitos) */
+    if (/^5555/.test(digits) && digits.length > 13) digits = digits.slice(2);
+    digits = digits.slice(0, 15);
     if (digits && el.value.trim().charAt(0) !== "+" && !(digits.slice(0, 2) === "55" && digits.length >= 12)) digits = ("55" + digits).slice(0, 15);
     if (how === "deleteContentBackward" && digits === prevPhone.replace(/\D/g, "") && el.value.length < prevPhone.length) digits = digits.slice(0, -1);
     var v;
