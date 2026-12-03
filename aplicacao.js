@@ -172,7 +172,7 @@
 
   function focusStep(s) {
     var field = s.querySelector(".in");
-    if (field && !s.querySelector(".choices") && !field.closest("[hidden]")) field.focus({ preventScroll: true });
+    if (finePointer && field && !s.querySelector(".choices") && !field.closest("[hidden]")) field.focus({ preventScroll: true });
     else s.focus({ preventScroll: true });
   }
 
@@ -180,6 +180,7 @@
     if (i === cur || i < 0 || i >= steps.length) return;
     clearTimeout(autoTimer);
     form.classList.toggle("voltar", i < cur);
+    form.classList.toggle("tall", steps[i].getAttribute("data-step") === "pacotes");
     if (cur >= 0) steps[cur].hidden = true;
     personalize(steps[i]);
     steps[i].hidden = false;
@@ -740,6 +741,38 @@
       }).catch(function () {});
     } catch (e) {}
   }
+
+
+  /* ---------- teclado do celular: a tela acompanha a área visível ---------- */
+  var vv = window.visualViewport;
+  var root = d.documentElement;
+  var kbTick = false;
+  var fullH = 0;
+  function fitViewport() {
+    kbTick = false;
+    var h = vv ? vv.height : window.innerHeight;
+    root.style.setProperty("--vvh", Math.round(h) + "px");
+    var el = d.activeElement;
+    var typing = el && el.matches && el.matches("input.in, textarea");
+    if (!typing || h > fullH) fullH = Math.max(h, typing ? fullH : h);
+    var open = typing && !finePointer && fullH - h > 150;
+    root.classList.toggle("kb", !!open);
+    if (open) {
+      window.scrollTo(0, 0);
+      var r = el.closest(".field").getBoundingClientRect();
+      if (r.bottom > h - 8 || r.top < 64) el.scrollIntoView({ block: "center" });
+    }
+  }
+  function queueFit() {
+    if (kbTick) return;
+    kbTick = true;
+    requestAnimationFrame(fitViewport);
+  }
+  if (vv) vv.addEventListener("resize", queueFit);
+  window.addEventListener("resize", queueFit);
+  d.addEventListener("focusin", function () { setTimeout(queueFit, 60); setTimeout(queueFit, 350); });
+  d.addEventListener("focusout", function () { setTimeout(queueFit, 60); });
+  fitViewport();
 
   /* ---------- início ---------- */
   var startAt = restore();
