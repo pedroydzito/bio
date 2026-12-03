@@ -110,11 +110,44 @@
     }
   }
 
+
+  /* ---------- perguntas que usam as respostas anteriores ---------- */
+  function firstName() { return (val("nome").split(/\s+/)[0] || "").slice(0, 30); }
+  function negName() { var v = val("negocio"); return v.length > 40 ? "" : v; }
+  var ART = { "identidade visual": ["na", "da"], "site": ["no", "do"], "apresentação comercial": ["na", "da"] };
+  function needsList(prep) {
+    var items = checkedAll("necessidades").filter(function (x) { return ART[x]; }).map(function (x) {
+      return (prep ? ART[x][1] : ART[x][0]) + " " + x;
+    });
+    if (!items.length) return "";
+    return items.length === 1 ? items[0] : items.slice(0, -1).join(", ") + " e " + items[items.length - 1];
+  }
+  var TITLES = {
+    whatsapp: function (n) { return (n ? "Prazer, " + n + ". " : "") + "Qual teu WhatsApp?"; },
+    instagram: function (n) { return n ? "Tem Instagram, " + n + "?" : "Tem Instagram?"; },
+    negocio: function (n) { return n ? "Agora me fala do teu negócio, " + n + "." : "Agora me fala do negócio."; },
+    cidade: function (n, g) { return g ? "Em que cidade fica " + g + "?" : "De onde tu é?"; },
+    momento: function (n, g) { return g ? "Em que momento " + g + " está hoje?" : "Em que momento a marca está?"; },
+    necessidades: function (n, g) { return g ? "Do que " + g + " precisa agora?" : "Do que tu precisa agora?"; },
+    faturamento: function (n, g) { return g ? "Quanto " + g + " fatura por mês, mais ou menos?" : "Quanto o negócio fatura por mês, mais ou menos?"; },
+    investimento: function () { var l = needsList(false); return l ? "Quanto tu pretende investir " + l + "?" : "Quanto tu pretende investir nesse projeto?"; },
+    prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; },
+    chegou: function (n) { return wantsIdentidade() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
+    pacotes: function (n, g) { return g ? "Os pacotes de identidade pra " + g : "Os pacotes de identidade"; }
+  };
+  function personalize(s) {
+    var f = TITLES[s.getAttribute("data-step")];
+    if (!f) return;
+    var qt = s.querySelector(".qt");
+    var target = qt.querySelector("label") || qt;
+    target.textContent = f(firstName(), negName());
+  }
+
   /* ---------- navegação ---------- */
   function setProgress(i) {
     var total = wantsIdentidade() ? questions.length : questions.length - 1;
     var q = questions.indexOf(i);
-    var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round((q / total) * 100);
+    var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round(((q + 1) / (total + 1)) * 100);
     fill.style.transform = "scaleX(" + p / 100 + ")";
     track.setAttribute("aria-valuenow", p);
     if (p !== lastPct) {
@@ -139,7 +172,7 @@
 
   function focusStep(s) {
     var field = s.querySelector(".in");
-    if (field && !s.querySelector(".choices") && !field.closest("[hidden]")) field.focus({ preventScroll: true });
+    if (finePointer && field && !s.querySelector(".choices") && !field.closest("[hidden]")) field.focus({ preventScroll: true });
     else s.focus({ preventScroll: true });
   }
 
@@ -147,13 +180,16 @@
     if (i === cur || i < 0 || i >= steps.length) return;
     clearTimeout(autoTimer);
     form.classList.toggle("voltar", i < cur);
+    form.classList.toggle("tall", steps[i].getAttribute("data-step") === "pacotes");
     if (cur >= 0) steps[cur].hidden = true;
+    personalize(steps[i]);
     steps[i].hidden = false;
     cur = i;
     aviso.hidden = true;
     setProgress(i);
     syncNextLabel();
     back.disabled = i === 0 || done;
+    $("bar").classList.toggle("off", i === 0);
     window.scrollTo(0, 0);
     if (!quiet) focusStep(steps[i]);
     save();
@@ -191,10 +227,12 @@
       showError(err[0], err[1]);
       return;
     }
+    if (!isLast(cur)) sendEtapa(cur, false);
     if (isLast(cur)) {
       submit();
       return;
     }
+    if (cur === 0) sendRow(0, "inicio", "", false);
     go(cur + 1);
   }
 
@@ -252,9 +290,31 @@
       dropErrAfter(t.closest(".field"));
     }
     if (t.id === "nome") syncNome();
+    if (t.id === "whatsapp") maskPhone(t, e.inputType);
+    if (t.id === "instagram" && /[@\s]|instagram\.com/i.test(t.value)) t.value = t.value.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[@\s]/g, "").split(/[/?#]/)[0];
     save();
   });
 
+
+  var prevPhone = "";
+  function maskPhone(el, how) {
+    var digits = el.value.replace(/\D/g, "").slice(0, 15);
+    if (digits && el.value.trim().charAt(0) !== "+" && !(digits.slice(0, 2) === "55" && digits.length >= 12)) digits = ("55" + digits).slice(0, 15);
+    if (how === "deleteContentBackward" && digits === prevPhone.replace(/\D/g, "") && el.value.length < prevPhone.length) digits = digits.slice(0, -1);
+    var v;
+    if (!digits) v = "";
+    else if (digits.slice(0, 2) === "55") {
+      var r = digits.slice(2, 13), dd = r.slice(0, 2), n = r.slice(2);
+      v = "+55";
+      if (dd) v += " (" + dd + (dd.length === 2 ? ")" : "");
+      if (n) {
+        var cut = n.length > 8 ? 5 : 4;
+        v += " " + (n.length > cut ? n.slice(0, cut) + "-" + n.slice(cut) : n);
+      }
+    } else v = "+" + digits;
+    if (el.value !== v) el.value = v;
+    prevPhone = v;
+  }
   /* ---------- personalização ---------- */
   var nomeSlots = d.querySelectorAll("[data-nome]");
   function syncNome() {
@@ -410,6 +470,7 @@
     var t = raw.trim();
     var digits = t.replace(/\D/g, "");
     if (digits.length < 10 || digits.length > 15) return null;
+    if (digits.slice(0, 2) === "55" && t.charAt(0) === "+" && (digits.length < 12 || digits.length > 13)) return null;
     return t.length <= 40 ? t : digits;
   }
 
@@ -592,8 +653,11 @@
         }
       } catch (err) {}
     }
+    sendEtapa(cur, true);
+    sendRow(questions.length + 1, "rota", r, true);
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
+    try { sessionStorage.removeItem("aplicacao-sessao"); sessionStorage.removeItem("aplicacao-visita"); } catch (e) {}
     go(r === "identidade" ? index["fim-identidade"] : index["fim-contato"], true);
     back.disabled = true;
     status.textContent = "Aplicação recebida.";
@@ -618,8 +682,107 @@
     setTimeout(function () { box.remove(); }, 1800);
   }
 
+
+  /* ---------- progresso por etapa (análise de abandono) ---------- */
+  var ETAPAS = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/aplicacao_etapas";
+  var sessao = (function () {
+    var id = "";
+    try { id = sessionStorage.getItem("aplicacao-sessao") || ""; } catch (e) {}
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+      id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+      try { sessionStorage.setItem("aplicacao-sessao", id); } catch (e) {}
+    }
+    return id;
+  })();
+  var KEYS = {
+    nome: "nome", whatsapp: "whatsapp", instagram: "instagram", negocio: "negocio", cidade: "cidade",
+    momento: "momento", necessidades: "necessidade", faturamento: "faturamento", investimento: "investimento",
+    prazo: "prazo", chegou: "chegou", pacotes: "pacote"
+  };
+  function respostaDe(step) {
+    switch (step) {
+      case "whatsapp": return phoneValue(val("whatsapp")) || "";
+      case "instagram": var ig = val("instagram"); return ig ? validHandle(ig) || ig : "";
+      case "negocio": return val("negocio") + " | " + val("vende");
+      case "momento": return checked("momento");
+      case "necessidades":
+        var nec = checkedAll("necessidades").join(", ");
+        return nec.indexOf("outro") > -1 ? nec + " (" + val("necessidade_outro") + ")" : nec;
+      case "faturamento": return checked("faturamento_faixa");
+      case "investimento": return checked("investimento_faixa");
+      case "prazo": return checked("prazo");
+      case "chegou": var c = checked("chegou"); return c === "Outro" ? "Outro: " + val("chegou_outro") : c;
+      case "pacotes": return $("ciente").checked ? "ciente dos valores" : "";
+      default: return val(step);
+    }
+  }
+  function sendRow(etapa, chave, resposta, concluido) {
+    var utm = tracking();
+    var row = {
+      sessao_id: sessao, etapa: etapa, etapa_chave: chave, resposta: (resposta || "").slice(0, 1000),
+      total_etapas: wantsIdentidade() ? questions.length : questions.length - 1,
+      concluido: !!concluido, user_agent: (navigator.userAgent || "").slice(0, 500)
+    };
+    for (var k in utm) row[k] = utm[k];
+    try {
+      fetch(ETAPAS, {
+        method: "POST", keepalive: true,
+        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(row)
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  var sentAnswer = {};
+  function sendEtapa(i, concluido) {
+    var step = steps[i].getAttribute("data-step");
+    if (!KEYS[step]) return;
+    var resposta = respostaDe(step).slice(0, 1000);
+    if (!concluido && sentAnswer[step] === resposta) return;
+    sentAnswer[step] = resposta;
+    sendRow(questions.indexOf(i) + 1, KEYS[step], resposta, concluido);
+  }
+
+
+  /* ---------- teclado do celular: a tela acompanha a área visível ---------- */
+  var vv = window.visualViewport;
+  var root = d.documentElement;
+  var kbTick = false;
+  var fullH = 0;
+  function fitViewport() {
+    kbTick = false;
+    var h = vv ? vv.height : window.innerHeight;
+    root.style.setProperty("--vvh", Math.round(h) + "px");
+    var el = d.activeElement;
+    var typing = el && el.matches && el.matches("input.in, textarea");
+    if (!typing || h > fullH) fullH = Math.max(h, typing ? fullH : h);
+    var open = typing && !finePointer && fullH - h > 150;
+    root.classList.toggle("kb", !!open);
+    if (open) {
+      window.scrollTo(0, 0);
+      var r = el.closest(".field").getBoundingClientRect();
+      if (r.bottom > h - 8 || r.top < 64) el.scrollIntoView({ block: "center" });
+    }
+  }
+  function queueFit() {
+    if (kbTick) return;
+    kbTick = true;
+    requestAnimationFrame(fitViewport);
+  }
+  if (vv) vv.addEventListener("resize", queueFit);
+  window.addEventListener("resize", queueFit);
+  d.addEventListener("focusin", function () { setTimeout(queueFit, 60); setTimeout(queueFit, 350); });
+  d.addEventListener("focusout", function () { setTimeout(queueFit, 60); });
+  fitViewport();
+
   /* ---------- início ---------- */
+  try {
+    if (!sessionStorage.getItem("aplicacao-visita")) {
+      sessionStorage.setItem("aplicacao-visita", "1");
+      sendRow(0, "visita", "", false);
+    }
+  } catch (e) { sendRow(0, "visita", "", false); }
   var startAt = restore();
+  if (!val("whatsapp")) $("whatsapp").value = "+55 ";
   syncExtras();
   syncNome();
   [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);
