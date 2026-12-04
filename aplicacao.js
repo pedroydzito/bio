@@ -3,6 +3,10 @@
   var ENDPOINT = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/aplicacoes_identidade";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxd2NzbmNybHp6bnh3a3NyY2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExNjI3MzEsImV4cCI6MjEwNjczODczMX0.WTdO308gbwEYOVhLdMQX7UtmnUwT6Jwf3NRdm8l6UjM";
   var STORE = "aplicacao-respostas-v2";
+  var TESTE = /[?&]teste=(1|seco)(&|$)/.test(location.search);
+  /* ?teste=seco: não grava nada no banco (nem visita nem etapas); o envio finge 201 e tudo fica em window.__dbLog */
+  var SECO = /[?&]teste=seco(&|$)/.test(location.search);
+  if (SECO) window.__dbLog = [];
 
   var d = document;
   var $ = function (id) { return d.getElementById(id); };
@@ -668,6 +672,9 @@
         rota: r, faixa_investimento: inv, faixa_faturamento: checked("faturamento_faixa"),
         content_name: "Aplicação identidade", value: VALOR[inv] || 0, currency: "BRL"
       }, leadIds.lead);
+      if (!TESTE && typeof window.gtag === "function") {
+        try { window.gtag("event", "conversion", { send_to: "AW-17746659207/QEJKCK6Y3cQdEIePoo5C", value: 0.0, currency: "BRL" }); } catch (e) {}
+      }
       if (leadIds.qual) px("trackCustom", "LeadQualificado", { rota: r, faixa_investimento: inv, value: VALOR[inv] || 0, currency: "BRL" }, leadIds.qual);
       if (r === "identidade") px("trackCustom", "LeadIdentidade", { rota: r }, uuid());
     }
@@ -843,6 +850,7 @@
     return {
       utm_term: clipOrNull(q.get("utm_term"), 200),
       fbclid: fbclid,
+      gclid: clipOrNull(q.get("gclid"), 500),
       fbc: clipOrNull(cookie("_fbc"), 600) || (fbclid ? "fb.1." + T0 + "." + fbclid : null),
       fbp: clipOrNull(cookie("_fbp"), 200),
       referrer: REF || null,
@@ -860,6 +868,10 @@
       for (var j in extra) if (extra[j] != null) body[j] = extra[j];
     }
     var send = function (b) {
+      if (SECO) {
+        window.__dbLog.push({ tabela: url.split("/").pop(), linha: b });
+        return Promise.resolve({ status: 201 });
+      }
       return fetch(url, {
         method: "POST", keepalive: !!keepalive,
         headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },

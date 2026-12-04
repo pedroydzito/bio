@@ -250,9 +250,11 @@ textarea.in{min-height:118px;resize:vertical}
 }
 </style>
 <script>
-if(/[?&]teste=1(&|$)/.test(location.search)){window.__fbqLog=[];window.fbq=function(){var a=[].slice.call(arguments);window.__fbqLog.push(a);try{console.info('[pixel teste]',a)}catch(e){}}}
+if(/[?&]teste=(1|seco)(&|$)/.test(location.search)){window.__fbqLog=[];window.fbq=function(){var a=[].slice.call(arguments);window.__fbqLog.push(a);try{console.info('[pixel teste]',a)}catch(e){}}}
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];f.__fbload=function(){if(t)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','928613629805900');fbq('track','PageView');
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+if(!/[?&]teste=(1|seco)(&|$)/.test(location.search)){(function(){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=AW-17746659207';document.head.appendChild(g)})();gtag('js',new Date());gtag('config','AW-17746659207');}
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=928613629805900&ev=PageView&noscript=1"></noscript>
 </head>
