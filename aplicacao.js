@@ -29,6 +29,7 @@
   var lastPct = -1;
   var intent = 0;
   var lastNav = 0;
+  var pacoteVisto = false;
 
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -70,6 +71,12 @@
   }
   function checkedAll(name) {
     return [].map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (el) { return el.value; });
+  }
+  /* só vê os pacotes quem pediu identidade E tem orçamento (rota identidade). Antes de responder o investimento, conta que vê. */
+  function precisaPacotes() {
+    if (!wantsIdentidade()) return false;
+    if (!checked("investimento_faixa")) return true;
+    return rota() === "identidade";
   }
   function wantsIdentidade() {
     return checkedAll("necessidades").indexOf("identidade visual") > -1;
@@ -137,7 +144,7 @@
     faturamento: function (n, g) { return g ? "Quanto " + g + " fatura por mês, mais ou menos?" : "Quanto o negócio fatura por mês, mais ou menos?"; },
     investimento: function () { var l = needsList(false); return l ? "Quanto tu pretende investir " + l + "?" : "Quanto tu pretende investir nesse projeto?"; },
     prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; },
-    chegou: function (n) { return wantsIdentidade() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
+    chegou: function (n) { return precisaPacotes() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
     pacotes: function (n, g) { return g ? "Os pacotes de identidade pra " + g : "Os pacotes de identidade"; }
   };
   function personalize(s) {
@@ -150,7 +157,7 @@
 
   /* ---------- navegação ---------- */
   function setProgress(i) {
-    var total = wantsIdentidade() ? questions.length : questions.length - 1;
+    var total = precisaPacotes() ? questions.length : questions.length - 1;
     var q = questions.indexOf(i);
     var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round(((q + 1) / (total + 1)) * 100);
     fill.style.transform = "scaleX(" + p / 100 + ")";
@@ -167,7 +174,7 @@
   }
 
   function isLast(i) {
-    return i === PACOTES || (i === CHEGOU && !wantsIdentidade());
+    return i === PACOTES || (i === CHEGOU && !precisaPacotes());
   }
   function syncNextLabel() {
     var s = steps[cur];
@@ -198,6 +205,12 @@
     $("bar").classList.toggle("off", i === 0);
     window.scrollTo(0, 0);
     if (!quiet) focusStep(steps[i]);
+    if (i === PACOTES && !pacoteVisto && !done) {
+      pacoteVisto = true;
+      var pid = uuid();
+      px("trackCustom", "FormStep", { etapa: questions.indexOf(PACOTES) + 1, pergunta: "pacote_visto", progresso: 100, rota: rota() }, pid);
+      sendRow(questions.indexOf(PACOTES) + 1, "pacote_visto", "", false, pid);
+    }
     save();
   }
 
@@ -215,7 +228,7 @@
       return;
     }
     var i = e.state && typeof e.state.s === "number" ? e.state.s : 0;
-    if (i === PACOTES && !wantsIdentidade()) i = CHEGOU;
+    if (i === PACOTES && !precisaPacotes()) i = CHEGOU;
     show(Math.min(i, PACOTES));
   });
 
@@ -564,7 +577,7 @@
   }
 
   function firstInvalid() {
-    var last = wantsIdentidade() ? PACOTES : CHEGOU;
+    var last = precisaPacotes() ? PACOTES : CHEGOU;
     for (var i = 1; i <= last; i++) {
       var v = V[steps[i].getAttribute("data-step")];
       var err = v && v();
@@ -635,15 +648,19 @@
 
     if (!leadIds) leadIds = { lead: uuid(), qual: null };
     leadIds.qual = qualificado(r) ? leadIds.qual || uuid() : null;
+    var nEtapa = questions.indexOf(cur) + 1;
+    sendRow(nEtapa, "envio_tentado", r, false);
     post(ENDPOINT, buildPayload(r), leadExtras(), false)
       .then(function (response) {
         if (response.status !== 201) {
+          sendRow(nEtapa, "envio_erro", "HTTP " + response.status, false);
           fail(false);
           return;
         }
         success(r);
       })
       .catch(function () {
+        sendRow(nEtapa, "envio_erro", "sem conexão", false);
         fail(true);
       });
 
@@ -682,7 +699,10 @@
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
     try { sessionStorage.removeItem("aplicacao-sessao"); sessionStorage.removeItem("aplicacao-visita"); } catch (e) {}
-    go(r === "identidade" ? index["fim-identidade"] : index["fim-contato"], true);
+    if (r === "servico") {
+      $("whats").href = "https://wa.me/555499947886?text=" + encodeURIComponent("Oi Pedro, acabei de preencher a aplicação. Sou " + val("nome") + ", do " + val("negocio") + ".");
+    }
+    go(r === "identidade" ? index["fim-identidade"] : r === "servico" ? index["fim-servico"] : index["fim-contato"], true);
     back.disabled = true;
     status.textContent = "Aplicação recebida.";
     if (!reduce) confetti();
@@ -744,7 +764,7 @@
     var utm = tracking();
     var row = {
       sessao_id: sessao, etapa: etapa, etapa_chave: chave, resposta: (resposta || "").slice(0, 1000),
-      total_etapas: wantsIdentidade() ? questions.length : questions.length - 1,
+      total_etapas: precisaPacotes() ? questions.length : questions.length - 1,
       concluido: !!concluido, user_agent: (navigator.userAgent || "").slice(0, 500)
     };
     for (var k in utm) row[k] = utm[k];
@@ -760,7 +780,7 @@
     if (!concluido && sentAnswer[step] === resposta) return;
     sentAnswer[step] = resposta;
     var n = questions.indexOf(i) + 1;
-    var total = wantsIdentidade() ? questions.length : questions.length - 1;
+    var total = precisaPacotes() ? questions.length : questions.length - 1;
     var params = { etapa: n, pergunta: KEYS[step], progresso: Math.min(100, Math.round((n / total) * 100)) };
     if (n >= questions.indexOf(index.investimento) + 1) params.rota = rota();
     var extra = PX_RESP[step] && PX_RESP[step]();
@@ -869,8 +889,10 @@
     }
     var send = function (b) {
       if (SECO) {
-        window.__dbLog.push({ tabela: url.split("/").pop(), linha: b });
-        return Promise.resolve({ status: 201 });
+        var tab = url.split("/").pop();
+        window.__dbLog.push({ tabela: tab, linha: b });
+        /* window.__secoFalha = 500 simula erro no envio final (só no modo seco) */
+        return Promise.resolve({ status: tab === "aplicacoes_identidade" && window.__secoFalha ? window.__secoFalha : 201 });
       }
       return fetch(url, {
         method: "POST", keepalive: !!keepalive,
@@ -886,6 +908,17 @@
       return res;
     });
   }
+  var whatsSent = false;
+  $("whats").addEventListener("click", function () {
+    if (whatsSent) return;
+    whatsSent = true;
+    var id = uuid();
+    px("track", "Contact", { rota: "servico" }, id);
+    if (!TESTE && typeof window.gtag === "function") {
+      try { window.gtag("event", "conversion", { send_to: "AW-17746659207", event_category: "whatsapp", value: 0.0, currency: "BRL" }); } catch (e) {}
+    }
+    sendRow(questions.length + 2, "whatsapp_clicado", "", true, id);
+  });
   var agenda = $("agenda");
   var agendaSent = false;
   agenda.addEventListener("click", function () {
@@ -942,7 +975,7 @@
   [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);
   function markSelectedQuiet(i) { i.closest(".choice").classList.add("sel"); }
   if ($("ciente").checked) $("check-ciente").classList.add("on");
-  if (startAt === PACOTES && !wantsIdentidade()) startAt = CHEGOU;
+  if (startAt === PACOTES && !precisaPacotes()) startAt = CHEGOU;
   if (startAt > 0) steps[0].hidden = true;
   go(startAt, true, true);
 
