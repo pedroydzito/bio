@@ -77,13 +77,27 @@
 
   var ALTO_INVEST = ["R$ 2.200 a 3.500", "R$ 3.500 a 5.000", "acima de R$ 5.000"];
   var ALTO_FAT = ["R$ 15 a 30 mil", "R$ 30 a 60 mil", "acima de R$ 60 mil"];
+  function investimentoBaixo() {
+    return checked("investimento_faixa") === "até R$ 1.000";
+  }
   function rota() {
+    /* até R$ 1.000 não entra em identidade, mesmo com faturamento alto */
+    if (investimentoBaixo()) return "servico";
     var nec = checkedAll("necessidades");
     var ident = nec.indexOf("identidade visual") > -1;
     var alto = ALTO_INVEST.indexOf(checked("investimento_faixa")) > -1 || ALTO_FAT.indexOf(checked("faturamento_faixa")) > -1;
     if (ident && alto) return "identidade";
     if (ident || nec.indexOf("site") > -1 || nec.indexOf("apresentação comercial") > -1) return "servico";
     return "outro";
+  }
+  /* pacotes de R$ 2.200+ só na rota identidade; identidade que cai em servico pula essa tela */
+  function vePacotes() {
+    if (!wantsIdentidade() || investimentoBaixo()) return false;
+    if (!checked("investimento_faixa") || !checked("faturamento_faixa")) return true;
+    return rota() === "identidade";
+  }
+  function totalPerguntas() {
+    return vePacotes() ? questions.length : questions.length - 1;
   }
 
   /* ---------- sessionStorage ---------- */
@@ -137,7 +151,7 @@
     faturamento: function (n, g) { return g ? "Quanto " + g + " fatura por mês, mais ou menos?" : "Quanto o negócio fatura por mês, mais ou menos?"; },
     investimento: function () { var l = needsList(false); return l ? "Quanto tu pretende investir " + l + "?" : "Quanto tu pretende investir nesse projeto?"; },
     prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; },
-    chegou: function (n) { return wantsIdentidade() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
+    chegou: function (n) { return vePacotes() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
     pacotes: function (n, g) { return g ? "Os pacotes de identidade pra " + g : "Os pacotes de identidade"; }
   };
   function personalize(s) {
@@ -150,7 +164,7 @@
 
   /* ---------- navegação ---------- */
   function setProgress(i) {
-    var total = wantsIdentidade() ? questions.length : questions.length - 1;
+    var total = totalPerguntas();
     var q = questions.indexOf(i);
     var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round(((q + 1) / (total + 1)) * 100);
     fill.style.transform = "scaleX(" + p / 100 + ")";
@@ -167,7 +181,7 @@
   }
 
   function isLast(i) {
-    return i === PACOTES || (i === CHEGOU && !wantsIdentidade());
+    return i === PACOTES || (i === CHEGOU && !vePacotes());
   }
   function syncNextLabel() {
     var s = steps[cur];
@@ -182,6 +196,7 @@
   }
 
   function show(i, quiet) {
+    if (i >= 0 && i < steps.length && steps[i].getAttribute("data-step") === "pacotes" && !vePacotes()) i = CHEGOU;
     if (i === cur || i < 0 || i >= steps.length) return;
     clearTimeout(autoTimer);
     if (!quiet) lastNav = Date.now();
@@ -198,6 +213,8 @@
     $("bar").classList.toggle("off", i === 0);
     window.scrollTo(0, 0);
     if (!quiet) focusStep(steps[i]);
+    if (steps[i].getAttribute("data-step") === "pacotes") sendRow(questions.indexOf(PACOTES) + 1, "pacote_visto", "", false);
+    if (steps[i].getAttribute("data-step") === "fim-servico") $("wa").href = linkWhatsapp();
     save();
   }
 
@@ -215,7 +232,7 @@
       return;
     }
     var i = e.state && typeof e.state.s === "number" ? e.state.s : 0;
-    if (i === PACOTES && !wantsIdentidade()) i = CHEGOU;
+    if (i === PACOTES && !vePacotes()) i = CHEGOU;
     show(Math.min(i, PACOTES));
   });
 
@@ -564,7 +581,7 @@
   }
 
   function firstInvalid() {
-    var last = wantsIdentidade() ? PACOTES : CHEGOU;
+    var last = vePacotes() ? PACOTES : CHEGOU;
     for (var i = 1; i <= last; i++) {
       var v = V[steps[i].getAttribute("data-step")];
       var err = v && v();
@@ -594,7 +611,7 @@
       pacote_interesse: "Ainda não sei, quero uma indicação",
       pagamento_preferido: "Ainda vou ver",
       contato_preferido: "WhatsApp",
-      ciente_valores: true,
+      ciente_valores: true, /* pacotes pulados também seguem ciente, sem pedir a caixa */
       whatsapp: phoneValue(val("whatsapp")),
       faturamento_faixa: checked("faturamento_faixa"),
       investimento_faixa: checked("investimento_faixa"),
@@ -635,23 +652,27 @@
 
     if (!leadIds) leadIds = { lead: uuid(), qual: null };
     leadIds.qual = qualificado(r) ? leadIds.qual || uuid() : null;
+    var etapaEnvio = totalPerguntas() + 1;
+    sendRow(etapaEnvio, "envio_tentado", r, false);
     post(ENDPOINT, buildPayload(r), leadExtras(), false)
       .then(function (response) {
         if (response.status !== 201) {
-          fail(false);
+          fail(response.status);
           return;
         }
         success(r);
       })
       .catch(function () {
-        fail(true);
+        fail(0);
       });
 
-    function fail(offline) {
+    function fail(codigo) {
       sending = false;
       button.disabled = false;
       back.disabled = false;
       button.innerHTML = '<span class="lbl-next">Tentar de novo</span> ' + ARROW;
+      var offline = !codigo;
+      sendRow(etapaEnvio, "envio_erro", offline ? "0 sem conexão" : codigo + " falha ao enviar", false);
       aviso.hidden = false;
       aviso.textContent = offline
         ? "Sem conexão agora. Quando a internet voltar, tenta de novo."
@@ -682,7 +703,7 @@
     done = true;
     try { sessionStorage.removeItem(STORE); } catch (e) {}
     try { sessionStorage.removeItem("aplicacao-sessao"); sessionStorage.removeItem("aplicacao-visita"); } catch (e) {}
-    go(r === "identidade" ? index["fim-identidade"] : index["fim-contato"], true);
+    go(r === "identidade" ? index["fim-identidade"] : r === "servico" ? index["fim-servico"] : index["fim-contato"], true);
     back.disabled = true;
     status.textContent = "Aplicação recebida.";
     if (!reduce) confetti();
@@ -744,7 +765,7 @@
     var utm = tracking();
     var row = {
       sessao_id: sessao, etapa: etapa, etapa_chave: chave, resposta: (resposta || "").slice(0, 1000),
-      total_etapas: wantsIdentidade() ? questions.length : questions.length - 1,
+      total_etapas: totalPerguntas(),
       concluido: !!concluido, user_agent: (navigator.userAgent || "").slice(0, 500)
     };
     for (var k in utm) row[k] = utm[k];
@@ -760,7 +781,7 @@
     if (!concluido && sentAnswer[step] === resposta) return;
     sentAnswer[step] = resposta;
     var n = questions.indexOf(i) + 1;
-    var total = wantsIdentidade() ? questions.length : questions.length - 1;
+    var total = totalPerguntas();
     var params = { etapa: n, pergunta: KEYS[step], progresso: Math.min(100, Math.round((n / total) * 100)) };
     if (n >= questions.indexOf(index.investimento) + 1) params.rota = rota();
     var extra = PX_RESP[step] && PX_RESP[step]();
@@ -886,6 +907,10 @@
       return res;
     });
   }
+  function linkWhatsapp() {
+    var msg = "Oi Pedro, acabei de preencher a aplicação. Sou " + val("nome") + ", da " + val("negocio") + ".";
+    return "https://wa.me/555499947886?text=" + encodeURIComponent(msg);
+  }
   var agenda = $("agenda");
   var agendaSent = false;
   agenda.addEventListener("click", function () {
@@ -894,6 +919,19 @@
     var id = uuid();
     px("trackCustom", "AgendaClick", { rota: "identidade" }, id);
     sendRow(questions.length + 2, "agenda", "clicou na agenda", true, id);
+  });
+  var wa = $("wa");
+  var waSent = false;
+  wa.addEventListener("click", function () {
+    wa.href = linkWhatsapp();
+    if (waSent) return;
+    waSent = true;
+    var id = uuid();
+    sendRow(totalPerguntas() + 2, "whatsapp_clicado", "clicou", true, id);
+    /* seco e teste=1 não disparam pixel nem tag. Evento separado da conversão do envio (AW-17746659207/QEJKCK6Y3cQdEIePoo5C), pra não contar duas vezes. */
+    if (TESTE) return;
+    try { if (typeof window.fbq === "function") window.fbq("track", "Contact"); } catch (e) {}
+    try { if (typeof window.gtag === "function") window.gtag("event", "clique_whatsapp", { value: 0.0, currency: "BRL" }); } catch (e) {}
   });
 
 
@@ -942,7 +980,7 @@
   [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);
   function markSelectedQuiet(i) { i.closest(".choice").classList.add("sel"); }
   if ($("ciente").checked) $("check-ciente").classList.add("on");
-  if (startAt === PACOTES && !wantsIdentidade()) startAt = CHEGOU;
+  if (startAt === PACOTES && !vePacotes()) startAt = CHEGOU;
   if (startAt > 0) steps[0].hidden = true;
   go(startAt, true, true);
 
