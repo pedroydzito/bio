@@ -657,11 +657,7 @@
     })();
     loadTimers.push(setTimeout(function () {
       if (cur !== CARREGANDO) return;
-      t.classList.add("out");
-      loadTimers.push(setTimeout(function () {
-        t.textContent = "Separando as melhores opções...";
-        t.classList.remove("out");
-      }, reduce ? 0 : 250));
+      t.textContent = "Separando as melhores opções...";
     }, LOAD_MS / 2));
     /* replaceState: voltar dos pacotes cai direto no Instagram, nunca no carregamento */
     loadTimers.push(setTimeout(function () {
