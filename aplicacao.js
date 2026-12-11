@@ -34,6 +34,69 @@
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+  /* prazo muda sozinho com o calendário de São Paulo. Do dia 1 ao 21 entra "ainda neste mês"; do 22 em diante, só o próximo. */
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function dataSaoPaulo(agora) {
+    var base = agora || new Date();
+    try {
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      var tz = fmt.resolvedOptions && fmt.resolvedOptions().timeZone;
+      if (tz !== "America/Sao_Paulo") throw new Error("fuso");
+      var parts = fmt.formatToParts(base);
+      var dia = 0;
+      var mes = 0;
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === "day") dia = parseInt(parts[i].value, 10);
+        if (parts[i].type === "month") mes = parseInt(parts[i].value, 10);
+      }
+      if (dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12) return { dia: dia, mes: mes };
+    } catch (e) {}
+    return { dia: base.getDate(), mes: base.getMonth() + 1 };
+  }
+  function opcoesPrazo(info) {
+    var atual = MESES[info.mes - 1];
+    var prox = MESES[info.mes % 12];
+    var resto = [
+      { t: "Tenho uns 30 a 60 dias", v: "Tenho uns 30 a 60 dias" },
+      { t: "Sem prazo ainda, quero entender o processo", v: "Ainda não tenho prazo, quero entender o processo" }
+    ];
+    if (info.dia >= 1 && info.dia <= 21) {
+      return [
+        { t: "Ainda em " + atual, v: "Preciso ainda em " + atual },
+        { t: "Quero começar em " + prox, v: "Quero começar em " + prox },
+        resto[0], resto[1]
+      ];
+    }
+    return [
+      { t: "Quero começar agora em " + prox, v: "Quero começar agora em " + prox },
+      resto[0], resto[1]
+    ];
+  }
+  function montarPrazo() {
+    var fs = $("field-prazo");
+    if (!fs) return;
+    var ops = opcoesPrazo(dataSaoPaulo());
+    while (fs.firstChild) fs.removeChild(fs.firstChild);
+    for (var n = 0; n < ops.length; n++) {
+      var lab = d.createElement("label");
+      lab.className = "choice";
+      var inp = d.createElement("input");
+      inp.type = "radio";
+      inp.name = "prazo";
+      inp.value = ops[n].v;
+      var sp = d.createElement("span");
+      sp.textContent = ops[n].t;
+      lab.appendChild(inp);
+      lab.appendChild(sp);
+      fs.appendChild(lab);
+    }
+  }
+
   /* ---------- montagem ---------- */
   var questions = [];
   steps.forEach(function (s, i) {
@@ -53,6 +116,7 @@
   var INSTAGRAM = index.instagram;
   var PACOTES = index.pacotes;
 
+  montarPrazo();
   [].forEach.call(d.querySelectorAll(".choices"), function (fs) {
     [].forEach.call(fs.querySelectorAll(".choice"), function (c, i) {
       var key = d.createElement("span");
@@ -82,7 +146,11 @@
     return checkedAll("necessidades").indexOf("identidade visual") > -1;
   }
 
-  var ALTO_INVEST = ["R$ 2.200 a 3.500", "R$ 3.500 a 5.000", "acima de R$ 5.000"];
+  /* as três primeiras são as faixas atuais. As três últimas ficam pra sessão antiga ainda salva. */
+  var ALTO_INVEST = [
+    "R$ 2.200 a 4.000", "R$ 4.000 a 8.000", "acima de R$ 8.000",
+    "R$ 2.200 a 3.500", "R$ 3.500 a 5.000", "acima de R$ 5.000"
+  ];
   var ALTO_FAT = ["R$ 15 a 30 mil", "R$ 30 a 60 mil", "acima de R$ 60 mil"];
   function rota() {
     var nec = checkedAll("necessidades");
@@ -119,10 +187,32 @@
       });
       var step = data.v === 3 ? data.step : ORDEM_V2[typeof data.s === "number" ? data.s : 0];
       var s = step && typeof index[step] === "number" ? index[step] : 0;
+      ligaInvestAntigo(data);
       return s > 0 && s <= PACOTES ? s : 0;
     } catch (e) {
       return 0;
     }
+  }
+  /* faixa alta que saiu da lista: a resposta continua valendo na rota, sem opção fantasma na tela */
+  function ligaInvestAntigo(data) {
+    var lista = (data.c && data.c.investimento_faixa) || [];
+    var saved = lista.length ? lista[0] : "";
+    if (!saved || checked("investimento_faixa")) return;
+    var visivel = false;
+    [].forEach.call(form.querySelectorAll('input[name="investimento_faixa"]'), function (el) {
+      if (el.value === saved) visivel = true;
+    });
+    if (visivel || ALTO_INVEST.indexOf(saved) < 0) return;
+    var ghost = d.createElement("input");
+    ghost.type = "radio";
+    ghost.name = "investimento_faixa";
+    ghost.value = saved;
+    ghost.checked = true;
+    ghost.hidden = true;
+    ghost.tabIndex = -1;
+    ghost.setAttribute("aria-hidden", "true");
+    var sec = d.querySelector('.step[data-step="investimento"]');
+    if (sec) sec.appendChild(ghost);
   }
 
 
@@ -802,8 +892,10 @@
   var REF = (d.referrer || "").slice(0, 1000);
   var leadIds = null;
   var VALOR = {
-    "até R$ 1.000": 0, "R$ 1.000 a 2.200": 1000, "R$ 2.200 a 3.500": 2200,
-    "R$ 3.500 a 5.000": 3500, "acima de R$ 5.000": 5000, "ainda não sei": 0
+    "até R$ 1.000": 0, "R$ 1.000 a 2.200": 1000,
+    "R$ 2.200 a 4.000": 2200, "R$ 4.000 a 8.000": 4000, "acima de R$ 8.000": 8000,
+    "ainda não sei": 0,
+    "R$ 2.200 a 3.500": 2200, "R$ 3.500 a 5.000": 3500, "acima de R$ 5.000": 5000
   };
   var CURTO = {
     "Estou começando do zero e quero nascer com um visual forte": "do zero",
@@ -815,7 +907,17 @@
     "Tenho uns 30 a 60 dias": "30 a 60 dias",
     "Ainda não tenho prazo, quero entender o processo": "sem prazo"
   };
-  function curto(v) { return CURTO[v] || v; }
+  function curto(v) {
+    if (CURTO[v]) return CURTO[v];
+    var prefixes = ["Preciso ainda em ", "Quero começar em ", "Quero começar agora em "];
+    for (var i = 0; i < prefixes.length; i++) {
+      if (v && v.indexOf(prefixes[i]) === 0) {
+        var mes = v.slice(prefixes[i].length);
+        if (MESES.indexOf(mes) > -1) return prefixes[i] === "Quero começar agora em " ? "agora em " + mes : mes;
+      }
+    }
+    return v;
+  }
   /* só respostas de múltipla escolha que não identificam a pessoa (nunca texto livre) */
   var PX_RESP = {
     momento: function () { return ["momento", curto(checked("momento"))]; },
