@@ -3,6 +3,12 @@
   var ENDPOINT = "https://sqwcsncrlzznxwksrche.supabase.co/rest/v1/aplicacoes_identidade";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxd2NzbmNybHp6bnh3a3NyY2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExNjI3MzEsImV4cCI6MjEwNjczODczMX0.WTdO308gbwEYOVhLdMQX7UtmnUwT6Jwf3NRdm8l6UjM";
   var STORE = "aplicacao-respostas-v2";
+  /* rascunho no localStorage: vale 30 min e renova a cada interação. Depois do envio, o obrigado fica 10 min. */
+  var DRAFT = "aplicacao-rascunho-v4";
+  var DRAFT_TTL = 30 * 60 * 1000;
+  var THANKS = "aplicacao-obrigado-v1";
+  var THANKS_TTL = 10 * 60 * 1000;
+  var LOAD_MS = 3000;
   var TESTE = /[?&]teste=(1|seco)(&|$)/.test(location.search);
   /* ?teste=seco: não grava nada no banco (nem visita nem etapas); o envio finge 201 e tudo fica em window.__dbLog */
   var SECO = /[?&]teste=seco(&|$)/.test(location.search);
@@ -30,6 +36,9 @@
   var intent = 0;
   var lastNav = 0;
   var pacoteVisto = false;
+  var loadTimers = [];
+  var pacote = "";
+  var lastTouch = 0;
 
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -114,6 +123,7 @@
     for (var k = 0; k < kids.length; k++) kids[k].style.setProperty("--i", k);
   });
   var INSTAGRAM = index.instagram;
+  var CARREGANDO = index.carregando;
   var PACOTES = index.pacotes;
 
   montarPrazo();
@@ -136,19 +146,11 @@
   function checkedAll(name) {
     return [].map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (el) { return el.value; });
   }
-  /* só vê os pacotes quem pediu identidade E tem orçamento (rota identidade). Antes de responder o investimento, conta que vê. */
-  function precisaPacotes() {
-    if (!wantsIdentidade()) return false;
-    if (!checked("investimento_faixa")) return true;
-    return rota() === "identidade";
-  }
-  function wantsIdentidade() {
-    return checkedAll("necessidades").indexOf("identidade visual") > -1;
-  }
 
-  /* as três primeiras são as faixas atuais. As três últimas ficam pra sessão antiga ainda salva. */
+  /* as três primeiras são as faixas atuais. As outras ficam pra rascunho antigo ainda salvo. */
   var ALTO_INVEST = [
-    "R$ 2.200 a 4.000", "R$ 4.000 a 8.000", "acima de R$ 8.000",
+    "R$ 2.200 a 4.500", "R$ 4.500 a 8.000", "acima de R$ 8.000",
+    "R$ 2.200 a 4.000", "R$ 4.000 a 8.000",
     "R$ 2.200 a 3.500", "R$ 3.500 a 5.000", "acima de R$ 5.000"
   ];
   var ALTO_FAT = ["R$ 15 a 30 mil", "R$ 30 a 60 mil", "acima de R$ 60 mil"];
@@ -161,23 +163,52 @@
     return "outro";
   }
 
-  /* ---------- sessionStorage ---------- */
+  /* ---------- rascunho (localStorage) ---------- */
   /* v2 guardava só o índice, na ordem em que o contato vinha logo depois do nome */
   var ORDEM_V2 = ["intro", "nome", "whatsapp", "instagram", "negocio", "cidade", "momento", "necessidades", "faturamento", "investimento", "prazo", "chegou", "pacotes"];
+  function lsGet(key, ttl) {
+    try {
+      var data = JSON.parse(localStorage.getItem(key) || "null");
+      if (!data || typeof data.t !== "number") return null;
+      if (Date.now() - data.t > ttl || data.t > Date.now() + 60000) {
+        localStorage.removeItem(key);
+        return null;
+      }
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
   function save() {
     if (done) return;
+    lastTouch = Date.now();
     try {
-      var data = { v: 3, s: cur, step: cur >= 0 ? steps[cur].getAttribute("data-step") : "intro", f: {}, c: {} };
+      var data = { v: 4, t: lastTouch, sid: sessao, step: cur >= 0 ? steps[cur].getAttribute("data-step") : "intro", f: {}, c: {}, pk: pacote };
       [].forEach.call(form.querySelectorAll(".in"), function (el) { data.f[el.id] = el.value; });
       [].forEach.call(form.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked"), function (el) {
         (data.c[el.name] = data.c[el.name] || []).push(el.value);
       });
-      sessionStorage.setItem(STORE, JSON.stringify(data));
+      if (cur <= 0 && !Object.keys(data.c).length && !val("negocio")) {
+        lsDel(DRAFT);
+        return;
+      }
+      localStorage.setItem(DRAFT, JSON.stringify(data));
     } catch (e) {}
+  }
+  /* qualquer toque ou tecla renova os 30 minutos */
+  function touch() {
+    if (done || Date.now() - lastTouch < 5000) return;
+    save();
   }
   function restore() {
     try {
-      var data = JSON.parse(sessionStorage.getItem(STORE) || "null");
+      var data = lsGet(DRAFT, DRAFT_TTL);
+      if (!data) {
+        /* aba aberta antes da troca pro localStorage */
+        data = JSON.parse(sessionStorage.getItem(STORE) || "null");
+        sessionStorage.removeItem(STORE);
+      }
       if (!data) return 0;
       Object.keys(data.f || {}).forEach(function (id) { if ($(id)) $(id).value = data.f[id]; });
       Object.keys(data.c || {}).forEach(function (name) {
@@ -185,7 +216,9 @@
           el.checked = data.c[name].indexOf(el.value) > -1;
         });
       });
-      var step = data.v === 3 ? data.step : ORDEM_V2[typeof data.s === "number" ? data.s : 0];
+      if (typeof data.pk === "string") pacote = data.pk.slice(0, 80);
+      var step = data.v >= 3 ? data.step : ORDEM_V2[typeof data.s === "number" ? data.s : 0];
+      if (step === "carregando") step = "pacotes";
       var s = step && typeof index[step] === "number" ? index[step] : 0;
       ligaInvestAntigo(data);
       return s > 0 && s <= PACOTES ? s : 0;
@@ -202,7 +235,7 @@
     [].forEach.call(form.querySelectorAll('input[name="investimento_faixa"]'), function (el) {
       if (el.value === saved) visivel = true;
     });
-    if (visivel || ALTO_INVEST.indexOf(saved) < 0) return;
+    if (visivel || !VALOR.hasOwnProperty(saved)) return;
     var ghost = d.createElement("input");
     ghost.type = "radio";
     ghost.name = "investimento_faixa";
@@ -233,8 +266,7 @@
     necessidades: function (n, g) { return g ? "Do que " + g + " precisa agora?" : "Do que tu precisa agora?"; },
     faturamento: function (n, g) { return g ? "Quanto " + g + " fatura por mês, mais ou menos?" : "Quanto o negócio fatura por mês, mais ou menos?"; },
     investimento: function () { var l = needsList(false); return l ? "Quanto tu pretende investir " + l + "?" : "Quanto tu pretende investir nesse projeto?"; },
-    prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; },
-    pacotes: function (n, g) { return g ? "Os pacotes de identidade pra " + g : "Os pacotes de identidade"; }
+    prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; }
   };
   function personalize(s) {
     var f = TITLES[s.getAttribute("data-step")];
@@ -248,8 +280,8 @@
 
   /* ---------- navegação ---------- */
   function setProgress(i) {
-    var total = precisaPacotes() ? questions.length : questions.length - 1;
-    var q = questions.indexOf(i);
+    var total = questions.length;
+    var q = questions.indexOf(i === CARREGANDO ? INSTAGRAM : i);
     var p = steps[i].hasAttribute("data-end") ? 100 : q < 0 ? 0 : Math.round(((q + 1) / (total + 1)) * 100);
     fill.style.transform = "scaleX(" + p / 100 + ")";
     track.setAttribute("aria-valuenow", p);
@@ -265,7 +297,16 @@
   }
 
   function isLast(i) {
-    return i === PACOTES || (i === INSTAGRAM && !precisaPacotes());
+    return i === PACOTES;
+  }
+  /* o "Enviar aplicação" só libera depois da caixa de ciência marcada */
+  function syncLock() {
+    var btn = steps[PACOTES].querySelector("[data-next]");
+    if (!btn || sending) return;
+    var off = !$("ciente").checked;
+    btn.disabled = off;
+    btn.classList.toggle("lock", off);
+    btn.setAttribute("aria-disabled", off ? "true" : "false");
   }
   function syncNextLabel() {
     var s = steps[cur];
@@ -285,6 +326,8 @@
   function show(i, quiet) {
     if (i === cur || i < 0 || i >= steps.length) return;
     clearTimeout(autoTimer);
+    while (loadTimers.length) clearTimeout(loadTimers.pop());
+    if (i === PACOTES) montarPacotes();
     if (!quiet) lastNav = Date.now();
     form.classList.toggle("voltar", i < cur);
     form.classList.toggle("tall", steps[i].getAttribute("data-step") === "pacotes");
@@ -299,6 +342,11 @@
     $("bar").classList.toggle("off", i === 0);
     window.scrollTo(0, 0);
     if (!quiet) focusStep(steps[i]);
+    if (i === CARREGANDO) carregar();
+    if (i === PACOTES) {
+      syncLock();
+      centraRecomendado();
+    }
     if (i === PACOTES && !pacoteVisto && !done) {
       pacoteVisto = true;
       var pid = uuid();
@@ -322,7 +370,6 @@
       return;
     }
     var i = e.state && typeof e.state.s === "number" ? e.state.s : 0;
-    if (i === PACOTES && !precisaPacotes()) i = INSTAGRAM;
     show(Math.min(i, PACOTES));
   });
 
@@ -331,7 +378,7 @@
   });
 
   function next() {
-    if (done || sending) return;
+    if (done || sending || cur === CARREGANDO) return;
     var s = steps[cur];
     clearErrors(s);
     var v = V[s.getAttribute("data-step")];
@@ -470,6 +517,7 @@
     if (t.id === "ciente") {
       $("check-ciente").classList.toggle("on", t.checked);
       if (t.checked) dropErrAfter($("check-ciente"));
+      syncLock();
     }
     save();
   });
@@ -504,6 +552,7 @@
 
   /* ---------- teclado ---------- */
   d.addEventListener("keydown", function (e) {
+    touch();
     if (done || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
     var t = e.target;
     var s = steps[cur];
@@ -538,8 +587,9 @@
   /* ---------- ripple ---------- */
   d.addEventListener("pointerdown", function (e) {
     intent = Date.now();
+    touch();
     if (reduce) return;
-    var el = e.target.closest(".btn, .choice, .tab, .back, .check");
+    var el = e.target.closest(".btn, .choice, .tab, .back, .check, .pk");
     if (!el) return;
     var r = el.getBoundingClientRect();
     el.style.setProperty("--x", e.clientX - r.left + "px");
@@ -552,7 +602,7 @@
   /* ---------- abas dos pacotes ---------- */
   var rail = $("pk-rail");
   var tabs = d.querySelectorAll(".tab");
-  var cards = rail.querySelectorAll(".pk");
+  var cards = [];
   function setTab(i) {
     for (var k = 0; k < tabs.length; k++) {
       tabs[k].classList.toggle("on", k === i);
@@ -582,6 +632,136 @@
       setTab(best);
     });
   }, { passive: true });
+
+  /* ---------- carregamento (3s) entre o Instagram e os pacotes ---------- */
+  function carregar() {
+    var t = $("load-t");
+    var f = $("load-fill");
+    var g = negName();
+    t.classList.remove("out");
+    t.textContent = "Analisando o momento da " + (g || "sua marca") + "...";
+    f.style.transition = "none";
+    f.style.transform = "scaleX(0)";
+    void f.offsetWidth;
+    f.style.transition = "transform " + LOAD_MS + "ms cubic-bezier(.45,.05,.35,1)";
+    f.style.transform = "scaleX(1)";
+    loadTimers.push(setTimeout(function () {
+      if (cur !== CARREGANDO) return;
+      t.classList.add("out");
+      loadTimers.push(setTimeout(function () {
+        t.textContent = "Separando as melhores opções pra ti...";
+        t.classList.remove("out");
+      }, reduce ? 0 : 250));
+    }, LOAD_MS / 2));
+    /* replaceState: voltar dos pacotes cai direto no Instagram, nunca no carregamento */
+    loadTimers.push(setTimeout(function () {
+      if (cur === CARREGANDO && !done) go(PACOTES, true);
+    }, LOAD_MS));
+  }
+
+  /* ---------- pacotes por faixa de investimento ---------- */
+  var DESC = {
+    laranja: "Identidade visual essencial: logo principal, variações, paleta, tipografia e manual de uso.",
+    limao: "Identidade completa + papelaria, aplicações e templates pras redes sociais."
+  };
+  function pk(nome, preco, parc, desc, cor) { return { n: nome, p: preco, x: parc, d: desc, c: cor }; }
+  var FAIXAS = {
+    1: [
+      pk("Apresentação de vendas", "400", "40", "Deck comercial no padrão da marca pra fechar clientes com mais autoridade.", "limao"),
+      pk("Landing page", "700", "70", "Página única pensada pra converter cliques em conversas no WhatsApp.", "lima"),
+      pk("Pacote Laranja", "2.200", "220", DESC.laranja, "laranja")
+    ],
+    2: [
+      pk("Site completo", "1.200", "120", "Site institucional completo publicado no ar, com visual alinhado à marca.", "lima"),
+      pk("Pacote Laranja", "2.200", "220", DESC.laranja, "laranja"),
+      pk("Pacote Limão", "3.400", "340", DESC.limao, "limao")
+    ],
+    3: [
+      pk("Pacote Laranja", "2.200", "220", "Identidade visual essencial.", "laranja"),
+      pk("Pacote Limão", "3.400", "340", DESC.limao, "limao"),
+      pk("Pacote Lima", "4.500", "450", "Identidade completa + brandbook, aplicações, apresentação comercial e direção estratégica.", "lima")
+    ],
+    4: [
+      pk("Pacote Lima", "4.500", "450", "Identidade completa + brandbook, aplicações, apresentação e estratégia.", "lima"),
+      pk("Lima Pro", "6.800", "680", "Tudo do Lima + site institucional completo + apresentação comercial editável + kit de templates pras redes.", "limao"),
+      pk("Lima Estúdio", "9.500", "950", "Tudo do Pro + embalagens ou papelaria completa + design system no Figma pra equipe + direção criativa de lançamento por 30 dias.", "laranja")
+    ],
+    5: [
+      pk("Lima Pro", "6.800", "680", "Tudo do Lima + site institucional + apresentação comercial editável + kit de templates.", "limao"),
+      pk("Lima Estúdio", "9.500", "950", "Tudo do Pro + embalagens/papelaria completa + design system no Figma + direção criativa por 30 dias.", "laranja"),
+      pk("Lima Full", "13.500", "1.350", "Tudo do Estúdio + site multi-páginas com landing de campanha + linha completa de materiais físicos + apresentações comercial e institucional + 60 dias de acompanhamento criativo direto com o Pedro.", "lima")
+    ]
+  };
+  var NIVEL = ["Entrada", "Recomendado", "Próximo passo"];
+  /* faixas antigas (rascunho salvo) caem na faixa nova mais próxima */
+  var FAIXA_DE = {
+    "até R$ 1.000": 1, "R$ 1.000 a 2.200": 2,
+    "R$ 2.200 a 4.500": 3, "ainda não sei": 3, "R$ 2.200 a 4.000": 3, "R$ 2.200 a 3.500": 3,
+    "R$ 4.500 a 8.000": 4, "R$ 4.000 a 8.000": 4, "R$ 3.500 a 5.000": 4, "acima de R$ 5.000": 4,
+    "acima de R$ 8.000": 5
+  };
+  function faixa() { return FAIXA_DE[checked("investimento_faixa")] || 3; }
+  var montada = 0;
+  function montarPacotes() {
+    var fx = faixa();
+    var g = negName();
+    var titulo = $("pk-titulo");
+    var sub = $("pk-sub");
+    if (fx === 1) {
+      titulo.textContent = "Uma identidade completa começa em R$ 2.200";
+      sub.textContent = "Mas separei opções pensadas pro momento " + (g ? "da " + g : "do teu negócio") + " agora. Toca na que mais combina, se quiser.";
+    } else {
+      titulo.textContent = g ? "Separei esses caminhos pra " + g : "Separei esses caminhos pra ti";
+      sub.textContent = "Escolhidos a partir das tuas respostas. Toca no que mais combina, se quiser.";
+    }
+    var lista = FAIXAS[fx];
+    var nomes = lista.map(function (x) { return x.n; });
+    if (pacote && nomes.indexOf(pacote) < 0) pacote = "";
+    if (montada === fx) {
+      marcarPacote();
+      return;
+    }
+    montada = fx;
+    while (rail.firstChild) rail.removeChild(rail.firstChild);
+    lista.forEach(function (x, k) {
+      var b = d.createElement("button");
+      b.type = "button";
+      b.className = "pk " + x.c;
+      b.setAttribute("data-pacote", x.n);
+      b.setAttribute("aria-pressed", "false");
+      var h = '<span class="pk-top"><span class="pk-name"></span>' + (k === 1 ? "" : '<span class="pk-tier"></span>') + "</span>";
+      if (k === 1) h += '<span class="rec">Recomendado pro teu momento</span>';
+      h += '<span class="price">R$&nbsp;' + x.p + '<small>à vista</small></span>' +
+        '<span class="parc">ou até 12x de R$&nbsp;' + x.x + ' no cartão</span>' +
+        '<span class="pk-desc"></span>' +
+        '<span class="pk-pick"><span class="box" aria-hidden="true">' + CHECK.replace('stroke="currentColor"', "") + '</span><span>Tenho interesse</span></span>';
+      b.innerHTML = h;
+      b.querySelector(".pk-name").textContent = x.n;
+      if (k !== 1) b.querySelector(".pk-tier").textContent = NIVEL[k];
+      b.querySelector(".pk-desc").textContent = x.d;
+      rail.appendChild(b);
+      tabs[k].className = "tab " + x.c + (k === 0 ? " on" : "");
+    });
+    cards = rail.querySelectorAll(".pk");
+    marcarPacote();
+  }
+  function marcarPacote() {
+    for (var k = 0; k < cards.length; k++) cards[k].setAttribute("aria-pressed", cards[k].getAttribute("data-pacote") === pacote ? "true" : "false");
+  }
+  function centraRecomendado() {
+    var c = cards[1];
+    if (!c || rail.scrollWidth <= rail.clientWidth + 4) return;
+    rail.scrollLeft = c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2;
+    setTab(1);
+  }
+  rail.addEventListener("click", function (e) {
+    var c = e.target.closest(".pk");
+    if (!c || done || sending) return;
+    var nome = c.getAttribute("data-pacote");
+    pacote = pacote === nome ? "" : nome;
+    marcarPacote();
+    save();
+  });
 
   /* ---------- validação ---------- */
   function semInstagram(value) {
@@ -672,8 +852,7 @@
   }
 
   function firstInvalid() {
-    var last = precisaPacotes() ? PACOTES : INSTAGRAM;
-    for (var i = 1; i <= last; i++) {
+    for (var i = 1; i <= PACOTES; i++) {
       var v = V[steps[i].getAttribute("data-step")];
       var err = v && v();
       if (err) return { step: i, err: err };
@@ -699,7 +878,7 @@
       site_ou_instagram_do_negocio: ig || "não informado",
       momento: checked("momento"),
       prazo: checked("prazo"),
-      pacote_interesse: "Ainda não sei, quero uma indicação",
+      pacote_interesse: pacote || "Ainda não sei, quero uma indicação",
       pagamento_preferido: "Ainda vou ver",
       contato_preferido: "WhatsApp",
       ciente_valores: true,
@@ -737,6 +916,7 @@
     var button = steps[cur].querySelector("[data-next]");
     sending = true;
     button.disabled = true;
+    button.classList.remove("lock");
     back.disabled = true;
     button.innerHTML = 'Enviando <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
     status.textContent = "Enviando a aplicação.";
@@ -763,6 +943,7 @@
       sending = false;
       button.disabled = false;
       back.disabled = false;
+      syncLock();
       button.innerHTML = '<span class="lbl-next">Tentar de novo</span> ' + ARROW;
       aviso.hidden = false;
       aviso.textContent = offline
@@ -791,17 +972,36 @@
       if (r === "identidade") px("trackCustom", "LeadIdentidade", { rota: r }, uuid());
     }
     sendRow(questions.length + 1, "rota", r, true, leadIds.lead);
+    var fim = { t: Date.now(), r: r, nome: val("nome").slice(0, 120), neg: val("negocio").slice(0, 200) };
     done = true;
-    try { sessionStorage.removeItem(STORE); } catch (e) {}
+    lsDel(DRAFT);
+    try { localStorage.setItem(THANKS, JSON.stringify(fim)); } catch (e) {}
     try { sessionStorage.removeItem("aplicacao-sessao"); sessionStorage.removeItem("aplicacao-visita"); } catch (e) {}
-    if (r === "servico") {
-      $("whats").href = "https://wa.me/555499947886?text=" + encodeURIComponent("Oi Pedro, acabei de preencher a aplicação. Sou " + val("nome") + ", do " + val("negocio") + ".");
-    }
-    go(r === "identidade" ? index["fim-identidade"] : r === "servico" ? index["fim-servico"] : index["fim-contato"], true);
-    back.disabled = true;
+    mostrarFim(fim, false);
     status.textContent = "Aplicação recebida.";
     if (!reduce) confetti();
   }
+  function linkWhats(fim, identidade) {
+    var msg = identidade
+      ? "Oi Pedro, acabei de enviar a aplicação. Sou " + fim.nome + ", da marca " + fim.neg + "."
+      : "Oi Pedro, acabei de preencher a aplicação. Sou " + fim.nome + ", do " + fim.neg + ".";
+    return "https://wa.me/555499947886?text=" + encodeURIComponent(msg);
+  }
+  function mostrarFim(fim, quiet) {
+    $("whats").href = linkWhats(fim, false);
+    $("whats-id").href = linkWhats(fim, true);
+    var r = fim.r;
+    go(r === "identidade" ? index["fim-identidade"] : r === "servico" ? index["fim-servico"] : index["fim-contato"], true, quiet);
+    back.disabled = true;
+  }
+  /* "Enviar outra aplicação": limpa tudo e recomeça na hora */
+  form.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-again]")) return;
+    lsDel(THANKS);
+    lsDel(DRAFT);
+    try { ["aplicacao-sessao", "aplicacao-visita", "aplicacao-fstart", STORE].forEach(function (k) { sessionStorage.removeItem(k); }); } catch (err) {}
+    location.replace(location.pathname + location.search);
+  });
 
   function confetti() {
     var box = d.createElement("div");
@@ -827,6 +1027,11 @@
   var sessao = (function () {
     var id = "";
     try { id = sessionStorage.getItem("aplicacao-sessao") || ""; } catch (e) {}
+    /* rascunho reaberto noutra aba: continua a mesma sessão de etapas */
+    if (!id) {
+      var dr = lsGet(DRAFT, DRAFT_TTL);
+      if (dr && typeof dr.sid === "string") id = dr.sid;
+    }
     if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
       id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
       try { sessionStorage.setItem("aplicacao-sessao", id); } catch (e) {}
@@ -851,7 +1056,7 @@
       case "investimento": return checked("investimento_faixa");
       case "prazo": return checked("prazo");
       case "chegou": var c = checked("chegou"); return c === "Outro" ? "Outro: " + val("chegou_outro") : c;
-      case "pacotes": return $("ciente").checked ? "ciente dos valores" : "";
+      case "pacotes": return ($("ciente").checked ? "ciente dos valores" : "") + (pacote ? " | interesse: " + pacote : "");
       default: return val(step);
     }
   }
@@ -859,7 +1064,7 @@
     var utm = tracking();
     var row = {
       sessao_id: sessao, etapa: etapa, etapa_chave: chave, resposta: (resposta || "").slice(0, 1000),
-      total_etapas: precisaPacotes() ? questions.length : questions.length - 1,
+      total_etapas: questions.length,
       concluido: !!concluido, user_agent: (navigator.userAgent || "").slice(0, 500)
     };
     for (var k in utm) row[k] = utm[k];
@@ -875,7 +1080,7 @@
     if (!concluido && sentAnswer[step] === resposta) return;
     sentAnswer[step] = resposta;
     var n = questions.indexOf(i) + 1;
-    var total = precisaPacotes() ? questions.length : questions.length - 1;
+    var total = questions.length;
     var params = { etapa: n, pergunta: KEYS[step], progresso: Math.min(100, Math.round((n / total) * 100)) };
     if (n >= questions.indexOf(index.investimento) + 1) params.rota = rota();
     var extra = PX_RESP[step] && PX_RESP[step]();
@@ -893,7 +1098,8 @@
   var leadIds = null;
   var VALOR = {
     "até R$ 1.000": 0, "R$ 1.000 a 2.200": 1000,
-    "R$ 2.200 a 4.000": 2200, "R$ 4.000 a 8.000": 4000, "acima de R$ 8.000": 8000,
+    "R$ 2.200 a 4.500": 2200, "R$ 4.500 a 8.000": 4500, "acima de R$ 8.000": 8000,
+    "R$ 2.200 a 4.000": 2200, "R$ 4.000 a 8.000": 4000,
     "ainda não sei": 0,
     "R$ 2.200 a 3.500": 2200, "R$ 3.500 a 5.000": 3500, "acima de R$ 5.000": 5000
   };
@@ -1016,16 +1222,18 @@
     });
   }
   var whatsSent = false;
-  $("whats").addEventListener("click", function () {
+  function whatsClick(r) {
     if (whatsSent) return;
     whatsSent = true;
     var id = uuid();
-    px("track", "Contact", { rota: "servico" }, id);
+    px("track", "Contact", { rota: r }, id);
     if (!TESTE && typeof window.gtag === "function") {
       try { window.gtag("event", "conversion", { send_to: "AW-17746659207", event_category: "whatsapp", value: 0.0, currency: "BRL" }); } catch (e) {}
     }
-    sendRow(questions.length + 2, "whatsapp_clicado", "", true, id);
-  });
+    sendRow(questions.length + 2, "whatsapp_clicado", r, true, id);
+  }
+  $("whats").addEventListener("click", function () { whatsClick("servico"); });
+  $("whats-id").addEventListener("click", function () { whatsClick("identidade"); });
   var agenda = $("agenda");
   var agendaSent = false;
   agenda.addEventListener("click", function () {
@@ -1069,28 +1277,39 @@
   fitViewport();
 
   /* ---------- início ---------- */
-  try {
-    if (!sessionStorage.getItem("aplicacao-visita")) {
-      sessionStorage.setItem("aplicacao-visita", "1");
-      sendRow(0, "visita", "", false);
+  var obrigado = lsGet(THANKS, THANKS_TTL);
+  if (obrigado) {
+    /* recarregou logo depois de enviar: continua no obrigado, com agenda e WhatsApp */
+    done = true;
+    lsDel(DRAFT);
+    $("nome").value = typeof obrigado.nome === "string" ? obrigado.nome : "";
+    obrigado.nome = $("nome").value;
+    obrigado.neg = typeof obrigado.neg === "string" ? obrigado.neg : "";
+    syncNome();
+    steps[0].hidden = true;
+    mostrarFim(obrigado, true);
+  } else {
+    try {
+      if (!sessionStorage.getItem("aplicacao-visita")) {
+        sessionStorage.setItem("aplicacao-visita", "1");
+        sendRow(0, "visita", "", false);
+      }
+    } catch (e) { sendRow(0, "visita", "", false); }
+    var startAt = restore();
+    if (!val("whatsapp")) $("whatsapp").value = "+55 ";
+    syncExtras();
+    syncNome();
+    [].forEach.call(form.querySelectorAll(".choices input:checked"), function (i) { i.closest(".choice").classList.add("sel"); });
+    if ($("ciente").checked) $("check-ciente").classList.add("on");
+    if (startAt > 1) {
+      for (var gi = 1; gi < startAt; gi++) {
+        var gv = V[steps[gi].getAttribute("data-step")];
+        if (gv && gv()) { startAt = gi; break; }
+      }
     }
-  } catch (e) { sendRow(0, "visita", "", false); }
-  var startAt = restore();
-  if (!val("whatsapp")) $("whatsapp").value = "+55 ";
-  syncExtras();
-  syncNome();
-  [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);
-  function markSelectedQuiet(i) { i.closest(".choice").classList.add("sel"); }
-  if ($("ciente").checked) $("check-ciente").classList.add("on");
-  if (startAt > 1) {
-    for (var gi = 1; gi < startAt; gi++) {
-      var gv = V[steps[gi].getAttribute("data-step")];
-      if (gv && gv()) { startAt = gi; break; }
-    }
+    if (startAt > 0) steps[0].hidden = true;
+    go(startAt, true, true);
   }
-  if (startAt === PACOTES && !precisaPacotes()) startAt = INSTAGRAM;
-  if (startAt > 0) steps[0].hidden = true;
-  go(startAt, true, true);
 
   /* depois do carregamento: pixel da Meta (só PageView) sem atrasar o primeiro desenho */
   function afterLoad() {
