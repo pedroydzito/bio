@@ -339,10 +339,10 @@ if(!/[?&]teste=(1|seco)(&|$)/.test(location.search)){(function(){var g=document.
     <h2 class="qt" id="t-investimento">Quanto tu pretende investir nesse projeto?</h2>
     <fieldset class="choices" id="field-investimento" aria-labelledby="t-investimento">
       <label class="choice"><input type="radio" name="investimento_faixa" value="até R$ 1.000"><span>Até R$ 1.000</span></label>
-      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 1.000 a 2.200"><span>R$ 1.000 a 2.200</span></label>
-      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 2.200 a 3.500"><span>R$ 2.200 a 3.500</span></label>
-      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 3.500 a 5.000"><span>R$ 3.500 a 5.000</span></label>
-      <label class="choice"><input type="radio" name="investimento_faixa" value="acima de R$ 5.000"><span>Acima de R$ 5.000</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 1.000 a 2.200"><span>R$ 1.000 a R$ 2.200</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 2.200 a 4.000"><span>R$ 2.200 a R$ 4.000</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="R$ 4.000 a 8.000"><span>R$ 4.000 a R$ 8.000</span></label>
+      <label class="choice"><input type="radio" name="investimento_faixa" value="acima de R$ 8.000"><span>Acima de R$ 8.000</span></label>
       <label class="choice"><input type="radio" name="investimento_faixa" value="ainda não sei"><span>Ainda não sei</span></label>
     </fieldset>
   </section>
@@ -350,12 +350,7 @@ if(!/[?&]teste=(1|seco)(&|$)/.test(location.search)){(function(){var g=document.
   <section class="step" data-step="prazo" data-q tabindex="-1" hidden>
     <p class="qn"></p>
     <h2 class="qt" id="t-prazo">Pra quando tu precisa disso?</h2>
-    <fieldset class="choices" id="field-prazo" aria-labelledby="t-prazo">
-      <label class="choice"><input type="radio" name="prazo" value="Preciso ainda em dezembro"><span>Ainda em dezembro</span></label>
-      <label class="choice"><input type="radio" name="prazo" value="Quero começar em janeiro"><span>Quero começar em janeiro</span></label>
-      <label class="choice"><input type="radio" name="prazo" value="Tenho uns 30 a 60 dias"><span>Tenho uns 30 a 60 dias</span></label>
-      <label class="choice"><input type="radio" name="prazo" value="Ainda não tenho prazo, quero entender o processo"><span>Sem prazo ainda, quero entender o processo</span></label>
-    </fieldset>
+    <fieldset class="choices" id="field-prazo" aria-labelledby="t-prazo"></fieldset>
   </section>
 
   <section class="step" data-step="chegou" data-q tabindex="-1" hidden>
