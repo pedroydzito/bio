@@ -37,7 +37,6 @@
   var lastNav = 0;
   var pacoteVisto = false;
   var loadTimers = [];
-  var pacote = "";
   var lastTouch = 0;
 
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -184,7 +183,7 @@
     if (done) return;
     lastTouch = Date.now();
     try {
-      var data = { v: 4, t: lastTouch, sid: sessao, step: cur >= 0 ? steps[cur].getAttribute("data-step") : "intro", f: {}, c: {}, pk: pacote };
+      var data = { v: 4, t: lastTouch, sid: sessao, step: cur >= 0 ? steps[cur].getAttribute("data-step") : "intro", f: {}, c: {} };
       [].forEach.call(form.querySelectorAll(".in"), function (el) { data.f[el.id] = el.value; });
       [].forEach.call(form.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked"), function (el) {
         (data.c[el.name] = data.c[el.name] || []).push(el.value);
@@ -216,7 +215,6 @@
           el.checked = data.c[name].indexOf(el.value) > -1;
         });
       });
-      if (typeof data.pk === "string") pacote = data.pk.slice(0, 80);
       var step = data.v >= 3 ? data.step : ORDEM_V2[typeof data.s === "number" ? data.s : 0];
       if (step === "carregando") step = "pacotes";
       var s = step && typeof index[step] === "number" ? index[step] : 0;
@@ -589,7 +587,7 @@
     intent = Date.now();
     touch();
     if (reduce) return;
-    var el = e.target.closest(".btn, .choice, .tab, .back, .check, .pk");
+    var el = e.target.closest(".btn, .choice, .tab, .back, .check");
     if (!el) return;
     var r = el.getBoundingClientRect();
     el.style.setProperty("--x", e.clientX - r.left + "px");
@@ -660,39 +658,37 @@
   }
 
   /* ---------- pacotes por faixa de investimento ---------- */
-  var DESC = {
-    laranja: "Identidade visual essencial: logo principal, variações, paleta, tipografia e manual de uso.",
-    limao: "Identidade completa + papelaria, aplicações e templates pras redes sociais."
-  };
-  function pk(nome, preco, parc, desc, cor) { return { n: nome, p: preco, x: parc, d: desc, c: cor }; }
+  /* t: nome curto da aba no celular; dias: prazo no canto do card (vazio quando não tem) */
+  function pk(nome, t, preco, parc, cor, dias, itens) { return { n: nome, t: t, p: preco, x: parc, c: cor, dias: dias, li: itens }; }
+  var LARANJA = pk("Laranja", "Laranja", "2.200", "220", "laranja", "7 dias corridos", [
+    "diagnóstico estratégico profundo", "logotipo + variações", "tipografia", "paleta de cores"]);
+  var LIMAO = pk("Limão", "Limão", "3.400", "340", "limao", "15 dias corridos", [
+    "tudo do Laranja", "aplicação em materiais impressos", "apresentação da marca em situações reais", "manual da marca completo"]);
+  var LIMA = pk("Lima", "Lima", "4.500", "450", "lima", "30 dias corridos", [
+    "tudo do Limão", "animação da logo", "vídeo de apresentação da marca", "documento de arquétipo", "bônus: site de portfólio"]);
+  /* Lima como primeiro card: a pessoa não viu Laranja nem Limão, então lista tudo */
+  var LIMA_CHEIO = pk("Lima", "Lima", "4.500", "450", "lima", "30 dias corridos", [
+    "diagnóstico estratégico profundo", "logotipo + variações", "tipografia e paleta de cores",
+    "aplicação em materiais impressos e situações reais", "manual da marca completo",
+    "animação da logo e vídeo de apresentação da marca", "documento de arquétipo", "bônus: site de portfólio"]);
+  var PRATA = pk("Prata", "Prata", "6.800", "680", "prata", "", [
+    "tudo do Lima", "bônus extra: apresentação de vendas editável", "guia de tom de voz e posicionamento verbal",
+    "kit completo de redes sociais e presença digital (templates de feed, carrossel, stories, destaques, capas, foto de perfil e assinatura de e-mail)"]);
+  var BLACK = pk("Black", "Black", "9.500", "950", "black", "", [
+    "tudo do Prata", "Design System pra equipe", "direção criativa de lançamento por 60 dias", "workshop de entrega ao vivo com a equipe"]);
+  /* r: posição do card recomendado */
   var FAIXAS = {
-    1: [
-      pk("Apresentação de vendas", "400", "40", "Deck comercial no padrão da marca pra fechar clientes com mais autoridade.", "limao"),
-      pk("Landing page", "700", "70", "Página única pensada pra converter cliques em conversas no WhatsApp.", "lima"),
-      pk("Pacote Laranja", "2.200", "220", DESC.laranja, "laranja")
-    ],
-    2: [
-      pk("Site completo", "1.200", "120", "Site institucional completo publicado no ar, com visual alinhado à marca.", "lima"),
-      pk("Pacote Laranja", "2.200", "220", DESC.laranja, "laranja"),
-      pk("Pacote Limão", "3.400", "340", DESC.limao, "limao")
-    ],
-    3: [
-      pk("Pacote Laranja", "2.200", "220", "Identidade visual essencial.", "laranja"),
-      pk("Pacote Limão", "3.400", "340", DESC.limao, "limao"),
-      pk("Pacote Lima", "4.500", "450", "Identidade completa + brandbook, aplicações, apresentação comercial e direção estratégica.", "lima")
-    ],
-    4: [
-      pk("Pacote Lima", "4.500", "450", "Identidade completa + brandbook, aplicações, apresentação e estratégia.", "lima"),
-      pk("Lima Pro", "6.800", "680", "Tudo do Lima + site institucional completo + apresentação comercial editável + kit de templates pras redes.", "limao"),
-      pk("Lima Estúdio", "9.500", "950", "Tudo do Pro + embalagens ou papelaria completa + design system no Figma pra equipe + direção criativa de lançamento por 30 dias.", "laranja")
-    ],
-    5: [
-      pk("Lima Pro", "6.800", "680", "Tudo do Lima + site institucional + apresentação comercial editável + kit de templates.", "limao"),
-      pk("Lima Estúdio", "9.500", "950", "Tudo do Pro + embalagens/papelaria completa + design system no Figma + direção criativa por 30 dias.", "laranja"),
-      pk("Lima Full", "13.500", "1.350", "Tudo do Estúdio + site multi-páginas com landing de campanha + linha completa de materiais físicos + apresentações comercial e institucional + 60 dias de acompanhamento criativo direto com o Pedro.", "lima")
-    ]
+    1: { r: 1, l: [
+      pk("Apresentação de vendas", "Apresentação", "400", "40", "limao", "", ["deck comercial no padrão da marca", "pensada pra fechar clientes com mais autoridade"]),
+      pk("Landing page", "Landing page", "700", "70", "lima", "", ["página única no padrão da marca", "pensada pra converter cliques em conversas no WhatsApp"]),
+      LARANJA] },
+    2: { r: 1, l: [
+      pk("Site completo", "Site", "1.200", "120", "lima", "", ["site institucional completo", "publicado no ar", "visual alinhado à marca"]),
+      LARANJA, LIMAO] },
+    3: { r: 1, l: [LARANJA, LIMAO, LIMA] },
+    4: { r: 1, l: [LIMA_CHEIO, PRATA, BLACK] },
+    5: { r: 2, l: [LIMA_CHEIO, PRATA, BLACK] }
   };
-  var NIVEL = ["Entrada", "Recomendado", "Próximo passo"];
   /* faixas antigas (rascunho salvo) caem na faixa nova mais próxima */
   var FAIXA_DE = {
     "até R$ 1.000": 1, "R$ 1.000 a 2.200": 2,
@@ -705,63 +701,56 @@
   function montarPacotes() {
     var fx = faixa();
     var g = negName();
-    var titulo = $("pk-titulo");
-    var sub = $("pk-sub");
     if (fx === 1) {
-      titulo.textContent = "Uma identidade completa começa em R$ 2.200";
-      sub.textContent = "Mas separei opções pensadas pro momento " + (g ? "da " + g : "do teu negócio") + " agora. Toca na que mais combina, se quiser.";
+      $("pk-titulo").textContent = "Uma identidade completa começa em R$ 2.200";
+      $("pk-sub").textContent = "Mas separei opções pensadas pro momento " + (g ? "da " + g : "do teu negócio") + " agora.";
     } else {
-      titulo.textContent = g ? "Separei esses caminhos pra " + g : "Separei esses caminhos pra ti";
-      sub.textContent = "Escolhidos a partir das tuas respostas. Toca no que mais combina, se quiser.";
+      $("pk-titulo").textContent = g ? "Separei esses caminhos pra " + g : "Separei esses caminhos pra ti";
+      $("pk-sub").textContent = "Escolhidos a partir das tuas respostas.";
     }
-    var lista = FAIXAS[fx];
-    var nomes = lista.map(function (x) { return x.n; });
-    if (pacote && nomes.indexOf(pacote) < 0) pacote = "";
-    if (montada === fx) {
-      marcarPacote();
-      return;
-    }
+    if (montada === fx) return;
     montada = fx;
+    var f = FAIXAS[fx];
     while (rail.firstChild) rail.removeChild(rail.firstChild);
-    lista.forEach(function (x, k) {
-      var b = d.createElement("button");
-      b.type = "button";
-      b.className = "pk " + x.c;
-      b.setAttribute("data-pacote", x.n);
-      b.setAttribute("aria-pressed", "false");
-      var h = '<span class="pk-top"><span class="pk-name"></span>' + (k === 1 ? "" : '<span class="pk-tier"></span>') + "</span>";
-      if (k === 1) h += '<span class="rec">Recomendado pro teu momento</span>';
-      h += '<span class="price">R$&nbsp;' + x.p + '<small>à vista</small></span>' +
-        '<span class="parc">ou até 12x de R$&nbsp;' + x.x + ' no cartão</span>' +
-        '<span class="pk-desc"></span>' +
-        '<span class="pk-pick"><span class="box" aria-hidden="true">' + CHECK.replace('stroke="currentColor"', "") + '</span><span>Tenho interesse</span></span>';
-      b.innerHTML = h;
-      b.querySelector(".pk-name").textContent = x.n;
-      if (k !== 1) b.querySelector(".pk-tier").textContent = NIVEL[k];
-      b.querySelector(".pk-desc").textContent = x.d;
-      rail.appendChild(b);
-      tabs[k].className = "tab " + x.c + (k === 0 ? " on" : "");
+    f.l.forEach(function (x, k) {
+      var rec = k === f.r;
+      var a = d.createElement("article");
+      a.className = "pk " + x.c + (rec ? " rec" : "");
+      var top = d.createElement("div");
+      top.className = "pk-top";
+      var nm = d.createElement("h3");
+      nm.className = "pk-name";
+      nm.textContent = x.n;
+      var lado = d.createElement("span");
+      lado.className = rec ? "badge" : "days";
+      lado.textContent = rec ? "Recomendado" : x.dias;
+      top.appendChild(nm);
+      top.appendChild(lado);
+      a.appendChild(top);
+      var pr = d.createElement("p");
+      pr.className = "price";
+      pr.innerHTML = "R$&nbsp;" + x.p;
+      var pc = d.createElement("p");
+      pc.className = "parc";
+      pc.innerHTML = "à vista ou até 12x de R$&nbsp;" + x.x + " no cartão";
+      a.appendChild(pr);
+      a.appendChild(pc);
+      var ul = d.createElement("ul");
+      x.li.forEach(function (t) { var li = d.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      a.appendChild(ul);
+      rail.appendChild(a);
+      tabs[k].className = "tab " + x.c + (k === f.r ? " on" : "");
+      tabs[k].textContent = x.t;
     });
     cards = rail.querySelectorAll(".pk");
-    marcarPacote();
-  }
-  function marcarPacote() {
-    for (var k = 0; k < cards.length; k++) cards[k].setAttribute("aria-pressed", cards[k].getAttribute("data-pacote") === pacote ? "true" : "false");
   }
   function centraRecomendado() {
-    var c = cards[1];
+    var k = FAIXAS[faixa()].r;
+    var c = cards[k];
+    setTab(k);
     if (!c || rail.scrollWidth <= rail.clientWidth + 4) return;
     rail.scrollLeft = c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2;
-    setTab(1);
   }
-  rail.addEventListener("click", function (e) {
-    var c = e.target.closest(".pk");
-    if (!c || done || sending) return;
-    var nome = c.getAttribute("data-pacote");
-    pacote = pacote === nome ? "" : nome;
-    marcarPacote();
-    save();
-  });
 
   /* ---------- validação ---------- */
   function semInstagram(value) {
@@ -878,7 +867,7 @@
       site_ou_instagram_do_negocio: ig || "não informado",
       momento: checked("momento"),
       prazo: checked("prazo"),
-      pacote_interesse: pacote || "Ainda não sei, quero uma indicação",
+      pacote_interesse: "Ainda não sei, quero uma indicação",
       pagamento_preferido: "Ainda vou ver",
       contato_preferido: "WhatsApp",
       ciente_valores: true,
@@ -1056,7 +1045,7 @@
       case "investimento": return checked("investimento_faixa");
       case "prazo": return checked("prazo");
       case "chegou": var c = checked("chegou"); return c === "Outro" ? "Outro: " + val("chegou_outro") : c;
-      case "pacotes": return ($("ciente").checked ? "ciente dos valores" : "") + (pacote ? " | interesse: " + pacote : "");
+      case "pacotes": return $("ciente").checked ? "ciente dos valores" : "";
       default: return val(step);
     }
   }
