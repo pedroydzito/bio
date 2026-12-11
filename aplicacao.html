@@ -78,6 +78,7 @@ html.kb textarea.in{min-height:80px}
 .qt{font-size:clamp(25px,5.6vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.14}
 .qt label{cursor:text}
 .qh{margin-top:8px;font-size:15px;color:var(--muted)}
+.opt{display:inline-block;margin-right:8px;padding:3px 9px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1;vertical-align:middle;color:var(--muted);white-space:nowrap}
 .field{margin-top:22px;display:grid;gap:8px}
 .field+.field{margin-top:16px}
 .lbl{font-weight:800;font-size:15px;letter-spacing:-.02em}
@@ -283,26 +284,6 @@ if(!/[?&]teste=(1|seco)(&|$)/.test(location.search)){(function(){var g=document.
     <a class="folio" href="https://works.1pedrolima.com/" target="_blank" rel="noopener noreferrer">Ver portfólio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
   </section>
 
-  <section class="step" data-step="nome" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="nome">Pra começar, como tu prefere ser chamado?</label></h2>
-    <div class="field"><input class="in" id="nome" name="nome" type="text" maxlength="120" autocomplete="given-name" enterkeyhint="next" placeholder="Teu nome"></div>
-  </section>
-
-  <section class="step" data-step="whatsapp" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="whatsapp">Prazer<span data-nome></span>. Qual teu WhatsApp?</label></h2>
-    <p class="qh" id="hint-wa">Só o DDD e o número. É por lá que eu te respondo.</p>
-    <div class="field"><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" aria-describedby="hint-wa" enterkeyhint="next" value="+55 " placeholder="+55 (00) 00000-0000"></div>
-  </section>
-
-  <section class="step" data-step="instagram" data-q tabindex="-1" hidden>
-    <p class="qn"></p>
-    <h2 class="qt"><label for="instagram">Tem Instagram?</label></h2>
-    <p class="qh" id="hint-ig">Pode ser o teu ou o do negócio. Se não tiver, segue em frente.</p>
-    <div class="field"><div class="pre"><span aria-hidden="true">@</span><input class="in" id="instagram" name="instagram" type="text" maxlength="80" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="usuario (opcional)"></div></div>
-  </section>
-
   <section class="step" data-step="negocio" data-q tabindex="-1" hidden>
     <p class="qn"></p>
     <h2 class="qt"><label for="negocio">Me fala do negócio.</label></h2>
@@ -388,6 +369,26 @@ if(!/[?&]teste=(1|seco)(&|$)/.test(location.search)){(function(){var g=document.
       <label class="choice"><input type="radio" name="chegou" value="Outro"><span>Outro lugar</span></label>
     </fieldset>
     <div class="field sub" id="bloco-outro" hidden><label class="lbl" for="chegou_outro">Onde?</label><input class="in" id="chegou_outro" name="chegou_outro" type="text" maxlength="80" enterkeyhint="next"></div>
+  </section>
+
+  <section class="step" data-step="nome" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="nome">Pra fechar, como tu prefere ser chamado?</label></h2>
+    <div class="field"><input class="in" id="nome" name="nome" type="text" maxlength="120" autocomplete="given-name" enterkeyhint="next" placeholder="Teu nome"></div>
+  </section>
+
+  <section class="step" data-step="whatsapp" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="whatsapp">Prazer<span data-nome></span>. Qual teu WhatsApp?</label></h2>
+    <p class="qh" id="hint-wa">Só o DDD e o número. É por lá que eu te respondo.</p>
+    <div class="field"><input class="in" id="whatsapp" name="whatsapp" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" aria-describedby="hint-wa" enterkeyhint="next" value="+55 " placeholder="+55 (00) 00000-0000"></div>
+  </section>
+
+  <section class="step" data-step="instagram" data-q tabindex="-1" hidden>
+    <p class="qn"></p>
+    <h2 class="qt"><label for="instagram">Tem Instagram<span data-nome></span>?</label></h2>
+    <p class="qh" id="hint-ig"><span class="opt">opcional</span> Pode ser o teu ou o do negócio. Se não tiver, segue em frente.</p>
+    <div class="field"><div class="pre"><span aria-hidden="true">@</span><input class="in" id="instagram" name="instagram" type="text" maxlength="80" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" aria-describedby="hint-ig" enterkeyhint="next" placeholder="usuario (opcional)"></div></div>
   </section>
 
   <section class="step wide" data-step="pacotes" data-q tabindex="-1" hidden>

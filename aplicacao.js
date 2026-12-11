@@ -50,7 +50,7 @@
     var kids = s.children;
     for (var k = 0; k < kids.length; k++) kids[k].style.setProperty("--i", k);
   });
-  var CHEGOU = index.chegou;
+  var INSTAGRAM = index.instagram;
   var PACOTES = index.pacotes;
 
   [].forEach.call(d.querySelectorAll(".choices"), function (fs) {
@@ -94,10 +94,12 @@
   }
 
   /* ---------- sessionStorage ---------- */
+  /* v2 guardava só o índice, na ordem em que o contato vinha logo depois do nome */
+  var ORDEM_V2 = ["intro", "nome", "whatsapp", "instagram", "negocio", "cidade", "momento", "necessidades", "faturamento", "investimento", "prazo", "chegou", "pacotes"];
   function save() {
     if (done) return;
     try {
-      var data = { s: cur, f: {}, c: {} };
+      var data = { v: 3, s: cur, step: cur >= 0 ? steps[cur].getAttribute("data-step") : "intro", f: {}, c: {} };
       [].forEach.call(form.querySelectorAll(".in"), function (el) { data.f[el.id] = el.value; });
       [].forEach.call(form.querySelectorAll("input[type=radio]:checked, input[type=checkbox]:checked"), function (el) {
         (data.c[el.name] = data.c[el.name] || []).push(el.value);
@@ -115,7 +117,8 @@
           el.checked = data.c[name].indexOf(el.value) > -1;
         });
       });
-      var s = typeof data.s === "number" ? data.s : 0;
+      var step = data.v === 3 ? data.step : ORDEM_V2[typeof data.s === "number" ? data.s : 0];
+      var s = step && typeof index[step] === "number" ? index[step] : 0;
       return s > 0 && s <= PACOTES ? s : 0;
     } catch (e) {
       return 0;
@@ -135,16 +138,12 @@
     return items.length === 1 ? items[0] : items.slice(0, -1).join(", ") + " e " + items[items.length - 1];
   }
   var TITLES = {
-    whatsapp: function (n) { return (n ? "Prazer, " + n + ". " : "") + "Qual teu WhatsApp?"; },
-    instagram: function (n) { return n ? "Tem Instagram, " + n + "?" : "Tem Instagram?"; },
-    negocio: function (n) { return n ? "Agora me fala do teu negócio, " + n + "." : "Agora me fala do negócio."; },
     cidade: function (n, g) { return g ? "Em que cidade fica " + g + "?" : "De onde tu é?"; },
     momento: function (n, g) { return g ? "Em que momento " + g + " está hoje?" : "Em que momento a marca está?"; },
     necessidades: function (n, g) { return g ? "Do que " + g + " precisa agora?" : "Do que tu precisa agora?"; },
     faturamento: function (n, g) { return g ? "Quanto " + g + " fatura por mês, mais ou menos?" : "Quanto o negócio fatura por mês, mais ou menos?"; },
     investimento: function () { var l = needsList(false); return l ? "Quanto tu pretende investir " + l + "?" : "Quanto tu pretende investir nesse projeto?"; },
     prazo: function () { var l = needsList(true); return l ? "Pra quando tu precisa " + l + "?" : "Pra quando tu precisa disso?"; },
-    chegou: function (n) { return precisaPacotes() ? "Como tu chegou até mim?" : "Última pergunta" + (n ? ", " + n : "") + ": como tu chegou até mim?"; },
     pacotes: function (n, g) { return g ? "Os pacotes de identidade pra " + g : "Os pacotes de identidade"; }
   };
   function personalize(s) {
@@ -152,6 +151,8 @@
     if (!f) return;
     var qt = s.querySelector(".qt");
     var target = qt.querySelector("label") || qt;
+    /* nome no meio da frase fica no HTML, via [data-nome], pra não apagar a tag opcional */
+    if (target.querySelector("[data-nome], .opt")) return;
     target.textContent = f(firstName(), negName());
   }
 
@@ -174,12 +175,15 @@
   }
 
   function isLast(i) {
-    return i === PACOTES || (i === CHEGOU && !precisaPacotes());
+    return i === PACOTES || (i === INSTAGRAM && !precisaPacotes());
   }
   function syncNextLabel() {
     var s = steps[cur];
     var lbl = s && s.querySelector(".lbl-next");
-    if (lbl) lbl.textContent = isLast(cur) ? "Enviar aplicação" : "Continuar";
+    if (!lbl) return;
+    if (isLast(cur)) lbl.textContent = "Enviar aplicação";
+    else if (s.getAttribute("data-step") === "instagram" && !val("instagram")) lbl.textContent = "Pular";
+    else lbl.textContent = "Continuar";
   }
 
   function focusStep(s) {
@@ -228,7 +232,7 @@
       return;
     }
     var i = e.state && typeof e.state.s === "number" ? e.state.s : 0;
-    if (i === PACOTES && !precisaPacotes()) i = CHEGOU;
+    if (i === PACOTES && !precisaPacotes()) i = INSTAGRAM;
     show(Math.min(i, PACOTES));
   });
 
@@ -315,6 +319,7 @@
     if (t.id === "whatsapp") maskPhone(t, e.inputType);
     if (t.id === "instagram" && /[@\s]|instagram\.com/i.test(t.value)) t.value = t.value.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[@\s]/g, "").split(/[/?#]/)[0];
     if (t.id === "instagram" && /[^A-Za-z0-9._]/.test(t.value)) t.value = t.value.replace(/[^A-Za-z0-9._]/g, "").slice(0, 30);
+    if (t.id === "instagram") syncNextLabel();
     save();
   });
 
@@ -577,7 +582,7 @@
   }
 
   function firstInvalid() {
-    var last = precisaPacotes() ? PACOTES : CHEGOU;
+    var last = precisaPacotes() ? PACOTES : INSTAGRAM;
     for (var i = 1; i <= last; i++) {
       var v = V[steps[i].getAttribute("data-step")];
       var err = v && v();
@@ -975,7 +980,13 @@
   [].forEach.call(form.querySelectorAll(".choices input:checked"), markSelectedQuiet);
   function markSelectedQuiet(i) { i.closest(".choice").classList.add("sel"); }
   if ($("ciente").checked) $("check-ciente").classList.add("on");
-  if (startAt === PACOTES && !precisaPacotes()) startAt = CHEGOU;
+  if (startAt > 1) {
+    for (var gi = 1; gi < startAt; gi++) {
+      var gv = V[steps[gi].getAttribute("data-step")];
+      if (gv && gv()) { startAt = gi; break; }
+    }
+  }
+  if (startAt === PACOTES && !precisaPacotes()) startAt = INSTAGRAM;
   if (startAt > 0) steps[0].hidden = true;
   go(startAt, true, true);
 
