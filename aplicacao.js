@@ -392,6 +392,8 @@
       return;
     }
     if (cur === 0) sendRow(0, "inicio", "", false);
+    /* pacotes já carregados com as mesmas respostas: pula o loading */
+    if (cur + 1 === CARREGANDO && carregadoCom === chavePacotes()) { go(PACOTES); return; }
     go(cur + 1);
   }
 
@@ -632,6 +634,8 @@
   }, { passive: true });
 
   /* ---------- carregamento (3s) entre o Instagram e os pacotes ---------- */
+  var carregadoCom = null;
+  function chavePacotes() { return faixa() + "|" + negName(); }
   function carregar() {
     var t = $("load-t");
     var f = $("load-fill");
@@ -641,49 +645,57 @@
     f.style.transition = "none";
     f.style.transform = "scaleX(0)";
     void f.offsetWidth;
-    f.style.transition = "transform " + LOAD_MS + "ms cubic-bezier(.45,.05,.35,1)";
-    f.style.transform = "scaleX(1)";
+    var pc = $("load-pct"), t0 = Date.now();
+    pc.textContent = "0%";
+    (function tick() {
+      if (cur !== CARREGANDO) return;
+      var k = Math.min(1, (Date.now() - t0) / LOAD_MS);
+      var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pc.textContent = Math.round(e * 100) + "%";
+      f.style.transform = "scaleX(" + e + ")";
+      if (k < 1) requestAnimationFrame(tick);
+    })();
     loadTimers.push(setTimeout(function () {
       if (cur !== CARREGANDO) return;
       t.classList.add("out");
       loadTimers.push(setTimeout(function () {
-        t.textContent = "Separando as melhores opções pra ti...";
+        t.textContent = "Separando as melhores opções...";
         t.classList.remove("out");
       }, reduce ? 0 : 250));
     }, LOAD_MS / 2));
     /* replaceState: voltar dos pacotes cai direto no Instagram, nunca no carregamento */
     loadTimers.push(setTimeout(function () {
-      if (cur === CARREGANDO && !done) go(PACOTES, true);
+      if (cur === CARREGANDO && !done) { carregadoCom = chavePacotes(); go(PACOTES, true); }
     }, LOAD_MS));
   }
 
   /* ---------- pacotes por faixa de investimento ---------- */
   /* t: nome curto da aba no celular; dias: prazo no canto do card (vazio quando não tem) */
   function pk(nome, t, preco, parc, cor, dias, itens) { return { n: nome, t: t, p: preco, x: parc, c: cor, dias: dias, li: itens }; }
-  var LARANJA = pk("Laranja", "Laranja", "2.200", "220", "laranja", "7 dias corridos", [
+  var LARANJA = pk("Laranja", "Laranja", "2.200", "220", "laranja", "7 dias de produção", [
     "diagnóstico estratégico profundo", "logotipo + variações", "tipografia", "paleta de cores"]);
-  var LIMAO = pk("Limão", "Limão", "3.400", "340", "limao", "15 dias corridos", [
+  var LIMAO = pk("Limão", "Limão", "3.400", "340", "limao", "15 dias de produção", [
     "tudo do Laranja", "aplicação em materiais impressos", "apresentação da marca em situações reais", "manual da marca completo"]);
-  var LIMA = pk("Lima", "Lima", "4.500", "450", "lima", "25 dias corridos", [
+  var LIMA = pk("Lima", "Lima", "4.500", "450", "lima", "25 dias de produção", [
     "tudo do Limão", "animação da logo", "vídeo de apresentação da marca", "documento de arquétipo", "site completo + implementação"]);
   /* Lima como primeiro card: a pessoa não viu Laranja nem Limão, então lista tudo */
-  var LIMA_CHEIO = pk("Lima", "Lima", "4.500", "450", "lima", "25 dias corridos", [
+  var LIMA_CHEIO = pk("Lima", "Lima", "4.500", "450", "lima", "25 dias de produção", [
     "diagnóstico estratégico profundo", "logotipo + variações", "tipografia e paleta de cores",
     "aplicação em materiais impressos e situações reais", "manual da marca completo",
     "animação da logo e vídeo de apresentação da marca", "documento de arquétipo", "site completo + implementação"]);
-  var PRATA = pk("Prata", "Prata", "6.800", "680", "prata", "30 dias corridos", [
+  var PRATA = pk("Prata", "Prata", "6.800", "680", "prata", "30 dias de produção", [
     "tudo do Lima", "apresentação de vendas editável", "guia de tom de voz e posicionamento verbal",
     "kit completo de redes sociais e presença digital (templates de feed, carrossel, stories, destaques, capas, foto de perfil e assinatura de e-mail)"]);
-  var BLACK = pk("Black", "Black", "9.500", "950", "black", "40 dias corridos + 30", [
+  var BLACK = pk("Black", "Black", "9.500", "950", "black", "40 dias de produção + 30 dias", [
     "tudo do Prata", "design system pra equipe", "direção criativa de lançamento por 30 dias", "workshop de entrega ao vivo com a equipe + gravação da reunião"]);
   /* r: posição do card recomendado */
   var FAIXAS = {
     1: { r: 1, l: [
-      pk("Apresentação de vendas", "Apresentação", "400", "40", "limao", "", ["deck comercial no padrão da marca", "pensada pra fechar clientes com mais autoridade"]),
-      pk("Landing page", "Landing page", "700", "70", "lima", "", ["página única no padrão da marca", "pensada pra converter cliques em conversas no WhatsApp"]),
+      pk("Apresentação de vendas", "Apresentação", "400", "40", "simples", "", ["deck comercial no padrão da marca, pensada pra fechar clientes com mais autoridade"]),
+      pk("Landing page", "Landing page", "700", "70", "simples", "", ["página única no padrão da marca, pensada pra converter cliques em conversas no WhatsApp"]),
       LARANJA] },
     2: { r: 1, l: [
-      pk("Site completo", "Site", "1.200", "120", "lima", "", ["site institucional completo", "publicado no ar", "visual alinhado à marca"]),
+      pk("Site completo", "Site", "1.200", "120", "simples", "", ["site institucional completo", "publicado no ar", "visual alinhado à marca"]),
       LARANJA, LIMAO] },
     3: { r: 1, l: [LARANJA, LIMAO, LIMA] },
     4: { r: 1, l: [LIMA_CHEIO, PRATA, BLACK] },
@@ -701,13 +713,8 @@
   function montarPacotes() {
     var fx = faixa();
     var g = negName();
-    if (fx === 1) {
-      $("pk-titulo").textContent = "Uma identidade completa começa em R$ 2.200";
-      $("pk-sub").textContent = "Mas separei opções pensadas pro momento " + (g ? "da " + g : "do teu negócio") + " agora. Os entregáveis podem ser ajustados na conversa.";
-    } else {
-      $("pk-titulo").textContent = g ? "Separei esses caminhos pra " + g : "Separei esses caminhos pra ti";
-      $("pk-sub").textContent = "Escolhidos a partir das tuas respostas. Os entregáveis podem ser ajustados na conversa.";
-    }
+    $("pk-titulo").textContent = g ? "Separei esses caminhos pra " + g : "Separei esses caminhos pra ti";
+    $("pk-sub").textContent = "Escolhidos a partir das tuas respostas. Os entregáveis podem ser ajustados na conversa.";
     if (montada === fx) return;
     montada = fx;
     var f = FAIXAS[fx];
@@ -715,7 +722,7 @@
     f.l.forEach(function (x, k) {
       var rec = k === f.r;
       var a = d.createElement("article");
-      a.className = "pk " + x.c + (rec ? " rec" : "");
+      a.className = "pk " + x.c + (rec && x.c !== "simples" ? " rec" : "");
       var top = d.createElement("div");
       top.className = "pk-top";
       var nm = d.createElement("h3");
