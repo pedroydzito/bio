@@ -159,7 +159,7 @@ textarea.in{min-height:118px;resize:vertical}
 .tab{position:relative;overflow:hidden;flex:1;padding:10px 6px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:800;font-size:14px;letter-spacing:-.02em;cursor:pointer;transition:transform .25s var(--spring),box-shadow .25s var(--ease),background-color .2s}
 .tab{white-space:nowrap}
 .tab.on{background:var(--c);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
-.pk-rail{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:14px -20px 0;padding:4px 20px 14px;scrollbar-width:none}
+.pk-rail{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:6px -20px 0;padding:18px 20px 14px;scrollbar-width:none}
 .pk{flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px 18px 20px;box-shadow:4px 4px 0 var(--ink);transition:transform .3s var(--spring),box-shadow .3s var(--ease)}
 .pk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pk-name{font-size:15px;font-weight:800;letter-spacing:-.02em;background:var(--c);border:1.5px solid var(--ink);border-radius:99px;padding:4px 12px}
@@ -197,7 +197,8 @@ textarea.in{min-height:118px;resize:vertical}
 .prata{--c:linear-gradient(135deg,#f3f4f6 0%,#cfd4dc 50%,#e8eaee 100%);--ring:#cfd4dc}
 .black{--c:var(--lima);--ring:var(--lima)}
 .laranja{--ring:var(--p-laranja)}.limao{--ring:var(--p-limao)}.lima{--ring:#c3e87a}
-.pk .badge{flex:0 0 auto;padding:4px 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.pk{position:relative;overflow:visible}
+.pk .badge{position:absolute;top:0;right:18px;transform:translateY(-50%);border:2px solid var(--ink);padding:4px 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .pk.rec{box-shadow:inset 0 0 0 4px var(--ring),4px 4px 0 var(--ink)}
 .pk.black{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--lima)}
 .pk.black.rec{box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 6px var(--lima),4px 4px 0 var(--lima)}
@@ -207,7 +208,6 @@ textarea.in{min-height:118px;resize:vertical}
 .pk.black li::before{border-color:var(--lima)}
 .pk.black .badge{background:var(--lima);color:var(--ink)}
 .tab.black.on{color:var(--ink)}
-.pk-nota{margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted)}
 @media (hover:hover){
   .pk.rec:hover{box-shadow:inset 0 0 0 4px var(--ring),7px 7px 0 var(--ink)}
   .pk.black:hover{box-shadow:7px 7px 0 var(--lima)}
@@ -248,12 +248,11 @@ textarea.in{min-height:118px;resize:vertical}
   .step[data-step=pacotes] .qn{width:30px;height:30px;font-size:13px;margin-bottom:10px}
   .step[data-step=pacotes] .qh{font-size:14px;margin-top:6px}
   .tabs{margin-top:14px}
-  .pk-rail{margin-top:10px;padding-bottom:10px}
+  .pk-rail{margin-top:2px;padding-top:18px;padding-bottom:10px}
   .pk{padding:14px 16px 16px}
   .price{font-size:30px;margin-top:12px}
   .pk ul{margin-top:10px;padding-top:10px;gap:5px}
   .pk li{font-size:13.5px}
-  .pk-nota{font-size:12.5px}
   .step[data-step=pacotes] .check{margin-top:12px;padding:12px 14px;font-size:15px}
   .step[data-step=pacotes] .act{margin-top:18px}
 }
@@ -283,7 +282,7 @@ textarea.in{min-height:118px;resize:vertical}
 }
 @media (min-width:900px){
   .tabs{display:none}
-  .pk-rail{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:22px 0 0;padding:4px 0 14px}
+  .pk-rail{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:14px 0 0;padding:18px 0 14px}
   .act.duo{flex-direction:row;align-items:center}
 }
 @media (prefers-reduced-motion:reduce){
@@ -435,14 +434,13 @@ if(!/[?&]teste=(1|seco)(&|$)/.test(location.search)){(function(){var g=document.
   <section class="step wide" data-step="pacotes" data-q tabindex="-1" hidden>
     <p class="qn"></p>
     <h2 class="qt" id="pk-titulo">Separei esses caminhos pra ti</h2>
-    <p class="qh" id="pk-sub">Escolhidos a partir das tuas respostas.</p>
+    <p class="qh" id="pk-sub">Escolhidos a partir das tuas respostas. Os entregáveis podem ser ajustados na conversa.</p>
     <div class="tabs" role="tablist" aria-label="Opções">
       <button class="tab laranja on" type="button" role="tab" aria-selected="true">Entrada</button>
       <button class="tab limao" type="button" role="tab" aria-selected="false">Recomendado</button>
       <button class="tab lima" type="button" role="tab" aria-selected="false">Próximo</button>
     </div>
     <div class="pk-rail" id="pk-rail"></div>
-    <p class="pk-nota">Os entregáveis podem ser ajustados na conversa pro que fizer mais sentido pra tua marca.</p>
     <label class="check" id="check-ciente">
       <input id="ciente" name="ciente" type="checkbox">
       <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>

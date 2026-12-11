@@ -664,18 +664,18 @@
     "diagnóstico estratégico profundo", "logotipo + variações", "tipografia", "paleta de cores"]);
   var LIMAO = pk("Limão", "Limão", "3.400", "340", "limao", "15 dias corridos", [
     "tudo do Laranja", "aplicação em materiais impressos", "apresentação da marca em situações reais", "manual da marca completo"]);
-  var LIMA = pk("Lima", "Lima", "4.500", "450", "lima", "30 dias corridos", [
-    "tudo do Limão", "animação da logo", "vídeo de apresentação da marca", "documento de arquétipo", "bônus: site de portfólio"]);
+  var LIMA = pk("Lima", "Lima", "4.500", "450", "lima", "25 dias corridos", [
+    "tudo do Limão", "animação da logo", "vídeo de apresentação da marca", "documento de arquétipo", "site completo + implementação"]);
   /* Lima como primeiro card: a pessoa não viu Laranja nem Limão, então lista tudo */
-  var LIMA_CHEIO = pk("Lima", "Lima", "4.500", "450", "lima", "30 dias corridos", [
+  var LIMA_CHEIO = pk("Lima", "Lima", "4.500", "450", "lima", "25 dias corridos", [
     "diagnóstico estratégico profundo", "logotipo + variações", "tipografia e paleta de cores",
     "aplicação em materiais impressos e situações reais", "manual da marca completo",
-    "animação da logo e vídeo de apresentação da marca", "documento de arquétipo", "bônus: site de portfólio"]);
-  var PRATA = pk("Prata", "Prata", "6.800", "680", "prata", "", [
-    "tudo do Lima", "bônus extra: apresentação de vendas editável", "guia de tom de voz e posicionamento verbal",
+    "animação da logo e vídeo de apresentação da marca", "documento de arquétipo", "site completo + implementação"]);
+  var PRATA = pk("Prata", "Prata", "6.800", "680", "prata", "30 dias corridos", [
+    "tudo do Lima", "apresentação de vendas editável", "guia de tom de voz e posicionamento verbal",
     "kit completo de redes sociais e presença digital (templates de feed, carrossel, stories, destaques, capas, foto de perfil e assinatura de e-mail)"]);
-  var BLACK = pk("Black", "Black", "9.500", "950", "black", "", [
-    "tudo do Prata", "Design System pra equipe", "direção criativa de lançamento por 60 dias", "workshop de entrega ao vivo com a equipe"]);
+  var BLACK = pk("Black", "Black", "9.500", "950", "black", "40 dias corridos + 30", [
+    "tudo do Prata", "design system pra equipe", "direção criativa de lançamento por 30 dias", "workshop de entrega ao vivo com a equipe + gravação da reunião"]);
   /* r: posição do card recomendado */
   var FAIXAS = {
     1: { r: 1, l: [
@@ -703,10 +703,10 @@
     var g = negName();
     if (fx === 1) {
       $("pk-titulo").textContent = "Uma identidade completa começa em R$ 2.200";
-      $("pk-sub").textContent = "Mas separei opções pensadas pro momento " + (g ? "da " + g : "do teu negócio") + " agora.";
+      $("pk-sub").textContent = "Mas separei opções pensadas pro momento " + (g ? "da " + g : "do teu negócio") + " agora. Os entregáveis podem ser ajustados na conversa.";
     } else {
       $("pk-titulo").textContent = g ? "Separei esses caminhos pra " + g : "Separei esses caminhos pra ti";
-      $("pk-sub").textContent = "Escolhidos a partir das tuas respostas.";
+      $("pk-sub").textContent = "Escolhidos a partir das tuas respostas. Os entregáveis podem ser ajustados na conversa.";
     }
     if (montada === fx) return;
     montada = fx;
@@ -722,11 +722,17 @@
       nm.className = "pk-name";
       nm.textContent = x.n;
       var lado = d.createElement("span");
-      lado.className = rec ? "badge" : "days";
-      lado.textContent = rec ? "Recomendado" : x.dias;
+      lado.className = "days";
+      lado.textContent = x.dias;
       top.appendChild(nm);
       top.appendChild(lado);
       a.appendChild(top);
+      if (rec) {
+        var bd = d.createElement("span");
+        bd.className = "badge";
+        bd.textContent = "Recomendado";
+        a.appendChild(bd);
+      }
       var pr = d.createElement("p");
       pr.className = "price";
       pr.innerHTML = "R$&nbsp;" + x.p;
