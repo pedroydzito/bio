@@ -983,7 +983,7 @@
     var msg = identidade
       ? "Oi Pedro, acabei de enviar a aplicação. Sou " + fim.nome + ", da marca " + fim.neg + "."
       : "Oi Pedro, acabei de preencher a aplicação. Sou " + fim.nome + ", do " + fim.neg + ".";
-    return "https://wa.me/555499947886?text=" + encodeURIComponent(msg);
+    return "https://wa.me/5554999947886?text=" + encodeURIComponent(msg);
   }
   function mostrarFim(fim, quiet) {
     $("whats").href = linkWhats(fim, false);
