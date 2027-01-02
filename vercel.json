@@ -1,5 +1,27 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/aplicacao",
+      "destination": "https://brand.1pedrolima.com/aplicacao",
+      "statusCode": 301
+    },
+    {
+      "source": "/aplicacao/",
+      "destination": "https://brand.1pedrolima.com/aplicacao",
+      "statusCode": 301
+    },
+    {
+      "source": "/aplicacao.html",
+      "destination": "https://brand.1pedrolima.com/aplicacao",
+      "statusCode": 301
+    },
+    {
+      "source": "/aplicacao/:path*",
+      "destination": "https://brand.1pedrolima.com/aplicacao",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",
@@ -15,6 +37,10 @@
     },
     {
       "source": "/aplicacao.html",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/aplicacao/(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
